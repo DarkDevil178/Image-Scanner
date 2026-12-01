@@ -59,3 +59,10 @@ brag-output/reel002/reel.gen.html
 brag-output/chubby/out/
 brag-output/chubby/work/
 brag-output/chubby/*.zip
+# #003 Medi-track reel: frames, screenshots, audio, narration and renders stay local
+brag-output/reel003/work/
+brag-output/reel003/out/
+brag-output/reel003/vo/
+brag-output/reel003/shots/
+brag-output/reel003/audio/music/*.wav
+brag-output/reel003/audio/sfx/*.wav
