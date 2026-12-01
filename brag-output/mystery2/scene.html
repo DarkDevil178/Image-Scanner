@@ -88,8 +88,8 @@ window.render = function (t) {
     const c1 = sh.cam, c2 = sh.cam2 || sh.cam; let k = eIO(Pg(lt, 0, sh.dur)); if (sh.beat === 'deadpan') k = 0;
     let z = Math.exp(lp(Math.log(c1.z), Math.log(c2.z), k)), cx = lp(c1.x, c2.x, k), cy = lp(c1.y, c2.y, k);
     if (sh.snap) z *= 1 + .14 * (1 - ex(Pg(lt, 0, .2)));
-    const shake = sh.ring ? (hsh(Math.floor(t * 30)) - .5) * 14 : 0, tx = 540 - cx * z + shake, ty = 960 - cy * z;
-    set($('#world'), { transform: `translate(${tx}px,${ty}px) scale(${z})` });
+    const shake = sh.ring ? (hsh(Math.floor(t * 30)) - .5) * 14 : 0, hh = sh.handheld ? 1 : 0, tx = 540 - cx * z + shake + hh * (Math.sin(t * 1.7) * 9 + Math.sin(t * 3.3) * 4), ty = 960 - cy * z + hh * (Math.cos(t * 1.3) * 7 + Math.sin(t * 2.9) * 3);
+    set($('#world'), { transform: `translate(${tx}px,${ty}px) scale(${z})` + (hh ? ` rotate(${Math.sin(t * 1.1) * .35}deg)` : '') });
     const blur = Math.max(1.2, (z - 1) * 3.6);
     $('#bg').style.filter = `blur(${(blur / z).toFixed(2)}px)` + (sh.night ? ' brightness(.32) saturate(.6)' : sh.morning ? ' brightness(1.04) saturate(1.05)' : '');
     $('#light').style.background = sh.night ? `radial-gradient(ellipse 520px 900px at ${(sh.chars[0] || {}).x || 621}px 1500px, rgba(255,226,170,.42), rgba(255,226,170,0) 70%)` : sh.morning ? 'linear-gradient(120deg, rgba(255,244,214,.22), rgba(255,244,214,0) 60%)' : 'none';
@@ -99,19 +99,19 @@ window.render = function (t) {
       g += `<ellipse cx="${x}" cy="${shY}" rx="${120 * c.s}" ry="${22 * c.s}" fill="rgba(0,0,0,${sh.night ? .45 : .28})" filter="url(#soft)"/>`;
       g += `<g transform="translate(${x},${c.y}) scale(${c.s})" style="filter:${sh.night ? 'brightness(.82) sepia(.15)' : 'drop-shadow(0 10px 14px rgba(0,0,0,.18))'}">${char(c.id, st)}</g>`;
       if (sh.zzz && c.id === 'dad') { const zz = (lt * .8) % 1; g += `<text x="${x + 120 * c.s}" y="${c.y - (HEADY.dad + 120 + zz * 120) * c.s}" font-family="Fredoka" font-weight="700" font-size="${80 * c.s}" fill="#fff" stroke="#111" stroke-width="6" paint-order="stroke" opacity="${1 - zz}">z z z</text>`; } }
-    $('#actors').innerHTML = `<defs><filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="10"/></filter></defs>` + g;
+    $('#actors').innerHTML = `<defs>${INK_DEFS}<filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="10"/></filter></defs>` + g;
     // over the shoulder: the son's head and cap, big and soft, in the foreground
-    if (sh.ots) $('#ots').innerHTML = `<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="filter:blur(7px) brightness(${sh.night ? .5 : 1})"><g transform="translate(150,2420) scale(2.7)">${char('son', { cap: 1, expr: 'detective', turn: .7, arms: 'magnify', prop: 'magnifier' })}</g></svg>`;
+    if (sh.ots) $('#ots').innerHTML = `<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="filter:blur(7px) brightness(${sh.night ? .5 : 1})"><defs>${INK_DEFS}</defs><g transform="translate(150,2420) scale(2.7)">${char('son', { cap: 1, expr: 'detective', turn: .7, arms: 'magnify', prop: 'magnifier' })}</g></svg>`;
     $('#flash').style.opacity = sh.snap ? Math.max(0, .5 - lt / .2) : 0;
     const cp = $('#cap2'); cp.textContent = sh.caption || ''; cp.style.opacity = sh.caption ? eOut(Pg(lt, .2, .6)) : 0;
   } else { $('#flash').style.opacity = 0; $('#cap2').style.opacity = 0; }
   // ---- flat shots' motion ----
   if (sh.kind === 'strip') { set($('#sp'), { transform: `scale(${1 + .07 * eIO(Pg(lt, 0, sh.dur))})`, transformOrigin: '560px 1180px' }); set($('#tb'), { transform: `scale(${1.02 + .05 * eIO(Pg(lt, 0, sh.dur))})` }); document.querySelectorAll('.ringm').forEach((r) => { r.style.opacity = .35 + .65 * Math.abs(Math.sin(t * 4)); }); }
-  if (sh.kind === 'app') { $('#lbA').style.opacity = Pg(lt, .9, 1.1); $('#lbB').style.opacity = Pg(lt, 1.7, 1.9); set($('#ph'), { transform: `translateY(${(1 - ex(Pg(lt, 0, .5))) * 200}px)` }); }
+  if (sh.kind === 'app') { $('#lbA').style.opacity = sh.labels ? Pg(lt, .9, 1.1) : 0; $('#lbB').style.opacity = sh.labels ? Pg(lt, 1.7, 1.9) : 0; set($('#ph'), { transform: `translateY(${(1 - ex(Pg(lt, 0, .5))) * 200}px)` }); }
   if (sh.kind === 'ring') { [...document.querySelectorAll('#rings .r')].forEach((e, k) => { const ph = (lt * 1.3 + k / 3) % 1, rad = 160 + ph * 280; set(e, { position: 'absolute', borderRadius: '50%', border: '7px solid rgba(255,255,255,.6)', left: 540 - rad + 'px', top: 470 - rad + 'px', width: rad * 2 + 'px', height: rad * 2 + 'px', opacity: sh.ringing || (sh.tap && lt < 1.2) ? (1 - ph) * .8 : 0 }); });
     if (sh.ringing) set($('#rg'), { transform: `translate(${(hsh(Math.floor(t * 30)) - .5) * 12}px,${(hsh(Math.floor(t * 30) + 3) - .5) * 12}px)` });
     if (sh.tap) { const p = Pg(lt, 1.0, 1.4); set($('#tp'), { left: '540px', top: '1824px', opacity: p > 0 && p < 1 ? 1 - p * .6 : 0, transform: `scale(${.7 + p * .6})` }); } }
-  if (sh.kind === 'end') $('#endc').innerHTML = `<g transform="translate(540,1830) scale(.62)">${char('son', { cap: 1, arms: 'cheer', expr: 'happy', bob: Math.abs(Math.sin(t * 3)) * 30, blink: 0 })}</g>`;
+  if (sh.kind === 'end') $('#endc').innerHTML = `<defs>${INK_DEFS}</defs><g transform="translate(540,1830) scale(.62)">${char('son', { cap: 1, arms: 'cheer', expr: 'happy', bob: Math.abs(Math.sin(t * 3)) * 30, blink: 0 })}</g>`;
   // ---- dialogue ----
   const cur = sh.lines.find((l) => t >= l.t && t < l.t + l.d + .15), b = $('#bubble'), n = $('#narr');
   if (cur && cur.who !== 'N') { if (b.dataset.k !== cur.text) { b.dataset.k = cur.text; b.querySelector('.tx').textContent = cur.text; b.querySelector('.who').textContent = NAME[cur.who]; }

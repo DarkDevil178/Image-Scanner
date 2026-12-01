@@ -13,7 +13,7 @@ SFX = {'scratch': f'{R3}/audio/sfx/m703.wav', 'sting': f'{MA}/audio/sfx/m677.wav
 GAIN = {'scratch': .7, 'sting': .65, 'pop': .5, 'bub': .18, 'clock': .5, 'ring': .55, 'ding': .55}
 LEN = {'ring': 3.2, 'sting': 3.0}
 def part(n):
-    S = json.load(open(f'{M}/work/spec-{n}.json')); T = S['total']; N = int(T * SR)
+    import os; PFX = os.environ.get('SPEC', 'spec'); S = json.load(open(f'{M}/work/{PFX}-{n}.json')); T = S['total']; N = int(T * SR)
     A = load(f'{MA}/audio/music/allure_mixkit.mp3')[:N]; A = np.pad(A, ((0, N - len(A)), (0, 0)))
     happy = next((s['at'] for s in S['shots'] if s.get('music') == 'happy'), None)
     bed = A.copy()
@@ -35,8 +35,8 @@ def part(n):
             x = x / (np.max(np.abs(x)) + 1e-9) * GAIN[e] * .55; put(fx, x, sh['at'] + (.02 if e != 'sting' else .1), 1)
     w = int(.25 * SR); k = np.convolve(vm, np.ones(w) / w, 'same'); duck = 10 ** ((-10 * np.clip(k * 1.5, 0, 1)) / 20)
     out = bed * 10 ** (-5 / 20) * duck[:, None] + voice + fx
-    sf.write(f'{M}/work/mix-{n}-raw.wav', out, SR)
-    I = float(subprocess.run(f"ffmpeg -hide_banner -i {M}/work/mix-{n}-raw.wav -af ebur128 -f null - 2>&1 | grep -E '^\\s+I:' | tail -1 | awk '{{print $2}}'", shell=True, capture_output=True, text=True).stdout)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{M}/work/mix-{n}-raw.wav', '-af', f'volume={-14 - I:.2f}dB,alimiter=limit=0.78:level=false:attack=1:release=60', '-ar', '48000', f'{M}/work/mix-{n}.wav'], check=True)
+    sf.write(f'{M}/work/{PFX}-mix-{n}-raw.wav', out, SR)
+    I = float(subprocess.run(f"ffmpeg -hide_banner -i {M}/work/{PFX}-mix-{n}-raw.wav -af ebur128 -f null - 2>&1 | grep -E '^\\s+I:' | tail -1 | awk '{{print $2}}'", shell=True, capture_output=True, text=True).stdout)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{M}/work/{PFX}-mix-{n}-raw.wav', '-af', f'volume={-14 - I:.2f}dB,alimiter=limit=0.78:level=false:attack=1:release=60', '-ar', '48000', f'{M}/work/{PFX}-mix-{n}.wav'], check=True)
     print('part', n, 'mixed', round(T, 2), 's')
 for n in (sys.argv[1:] or ['1', '2', '3']): part(int(n))
