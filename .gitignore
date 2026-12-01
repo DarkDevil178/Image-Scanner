@@ -66,3 +66,11 @@ brag-output/reel003/vo/
 brag-output/reel003/shots/
 brag-output/reel003/audio/music/*.wav
 brag-output/reel003/audio/sfx/*.wav
+# The 9 AM Mystery series: frames, screenshots, audio, voices and renders stay local
+brag-output/mystery/work/
+brag-output/mystery/out/
+brag-output/mystery/vo/
+brag-output/mystery/shots/
+brag-output/mystery/*.gen.html
+brag-output/mystery/audio/music/*.mp3
+brag-output/mystery/audio/sfx/*.wav
