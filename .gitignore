@@ -74,3 +74,11 @@ brag-output/mystery/shots/
 brag-output/mystery/*.gen.html
 brag-output/mystery/audio/music/*.mp3
 brag-output/mystery/audio/sfx/*.wav
+# The 9 AM Mystery (cartoon-in-real-rooms): frames, photos, screenshots, voices and renders stay local
+brag-output/mystery2/work/
+brag-output/mystery2/out/
+brag-output/mystery2/vo/
+brag-output/mystery2/shots/
+brag-output/mystery2/*.gen.html
+brag-output/mystery2/bg/*.jpg
+brag-output/mystery2/bg/*.png
