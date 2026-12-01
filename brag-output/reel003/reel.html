@@ -1,0 +1,158 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=block" rel="stylesheet">
+<style>
+:root{--rose:#EE6C8E;--roseD:#C93A62;--bg:#0E0E10;--card:#1C1C20;--g1:#2A2A30;--g2:#8A8A92;--w:#F4F4F6}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--w);font-family:'Plus Jakarta Sans'}
+.abs{position:absolute;left:0;top:0}.full{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+.mk{font-family:'Permanent Marker';letter-spacing:.01em;line-height:1.02}
+.scene{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;display:none;background:var(--bg)}
+.phone{position:absolute;width:640px;height:1385px;border-radius:82px;background:#050506;padding:20px;box-shadow:0 0 0 3px #2b2b30 inset,0 90px 140px -50px rgba(0,0,0,.9)}
+.phone .scr{position:relative;width:600px;height:1300px;border-radius:64px;overflow:hidden;background:#000}
+.phone .scr img{position:absolute;left:0;top:0;width:600px;height:1300px}
+.tap{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.22);opacity:0;z-index:5}
+.bub{position:absolute;max-width:640px;padding:24px 34px;border-radius:40px;font:600 44px/1.25 'Plus Jakarta Sans'}
+#cap{position:absolute;z-index:30;left:60px;right:60px;top:1560px;text-align:center}
+#cap span{font:400 60px/1.12 'Permanent Marker';color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.6);background:linear-gradient(transparent 72%,rgba(238,108,142,.85) 72%,rgba(238,108,142,.85) 90%,transparent 90%);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 8px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><filter id="gl" x="-5%" y="0" width="110%" height="100%" color-interpolation-filters="sRGB">
+ <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset id="gdx" in="r" dx="0" result="r2"/>
+ <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="gb"/><feBlend in="r2" in2="gb" mode="screen"/></filter></defs></svg>
+<div id="stage" class="full">
+ <div id="cube" class="full" style="perspective:2200px;perspective-origin:50% 50%">
+ <!-- 1 HOOK -->
+ <div id="s1" class="scene"><div id="h1" class="abs mk" style="left:70px;width:940px;top:640px;font-size:128px;color:#fff">you've been doing medicine reminders</div>
+   <div id="h2" class="abs mk" style="left:0;width:1080px;top:1180px;text-align:center;font-size:250px;color:var(--rose)">wrong.</div>
+   <svg id="h3" class="abs" width="1080" height="1920"><path id="h3p" d="M250 1470 C420 1440 640 1450 840 1430" stroke="#EE6C8E" stroke-width="22" fill="none" stroke-linecap="round" pathLength="1"/></svg></div>
+ <!-- 2 CHAT -->
+ <div id="s2" class="scene"><div class="full" style="background:#111114"></div>
+   <div class="abs" style="left:0;top:0;width:1080px;height:250px;background:#1A1A1E;border-bottom:2px solid #26262B"></div>
+   <div class="abs" style="left:70px;top:120px;width:96px;height:96px;border-radius:50%;background:#3A3A40;display:grid;place-items:center;font:700 40px 'Plus Jakarta Sans';color:#cfcfd4">F</div>
+   <div class="abs" style="left:190px;top:122px;font:700 48px 'Plus Jakarta Sans'">family</div><div class="abs" style="left:190px;top:182px;font:500 30px 'Plus Jakarta Sans';color:var(--g2)">amma, appa, you</div>
+   <div id="chat" class="abs" style="left:0;top:0;width:1080px;height:1920px"></div>
+   <div id="fam" class="abs mk" style="left:560px;top:1330px;font-size:84px;color:var(--rose);transform:rotate(-6deg)">sound familiar?</div></div>
+ <!-- 3-5 STEPS on the faces of a cube -->
+ <div id="s3" class="scene"><div class="abs mk stepn" style="left:70px;top:150px;width:200px;height:200px;border-radius:50%;background:var(--rose);color:#1a0a10;display:grid;place-items:center;font-size:150px;line-height:1;padding-top:14px;transform:rotate(-6deg)">1</div><div class="abs mk" style="left:300px;top:196px;font-size:80px;width:740px;line-height:1.05">add it, pick who</div>
+   <div id="ph3" class="phone" style="left:220px;top:420px"><div class="scr"><img src="shots/08_wizard.png"><div class="tap" id="t3a"></div><div class="tap" id="t3b"></div></div></div></div>
+ <div id="s4" class="scene"><div class="abs mk stepn" style="left:70px;top:150px;width:200px;height:200px;border-radius:50%;background:var(--rose);color:#1a0a10;display:grid;place-items:center;font-size:150px;line-height:1;padding-top:14px;transform:rotate(-6deg)">2</div><div class="abs mk" style="left:300px;top:196px;font-size:80px;width:740px;line-height:1.05">how often, food</div>
+   <div id="z4" class="abs" style="transform-origin:0 0"><div id="ph4" class="phone" style="left:220px;top:420px"><div class="scr"><img id="ph4i" src="shots/03_medicines.png"></div></div></div></div>
+ <div id="s5" class="scene"><div class="abs mk stepn" style="left:70px;top:150px;width:200px;height:200px;border-radius:50%;background:var(--rose);color:#1a0a10;display:grid;place-items:center;font-size:150px;line-height:1;padding-top:14px;transform:rotate(-6deg)">3</div><div class="abs mk" style="left:300px;top:196px;font-size:80px;width:740px;line-height:1.05">it rings</div>
+   <div id="ph5" class="phone" style="left:220px;top:420px"><div class="scr"><img id="ph5i" src="shots/01_today_dark.png"><div class="tap" id="t5"></div></div></div>
+   <div id="ringfull" class="full" style="opacity:0"><img src="shots/07_ring.png" style="position:absolute;left:0;top:-250px;width:1080px;height:2340px"><div id="rings" class="abs"></div></div></div>
+ </div>
+ <!-- 6 SPLIT: a notification vs the call-style ring -->
+ <div id="s6" class="scene"><div id="sl" class="abs" style="left:0;top:0;width:540px;height:1920px;overflow:hidden;background:linear-gradient(180deg,#2a2a2e,#0b0b0d)">
+     <div class="abs" style="left:0;width:540px;top:330px;text-align:center;font:300 150px/1 'Plus Jakarta Sans';color:#e8e8ec">9:00</div><div class="abs" style="left:0;width:540px;top:500px;text-align:center;font:600 30px 'Plus Jakarta Sans';color:#a9a9b0">Monday, 30 November</div>
+     <div id="notif" class="abs" style="left:24px;top:700px;width:492px;padding:30px 32px;border-radius:34px;background:rgba(255,255,255,.18)">
+       <div style="font:600 30px 'Plus Jakarta Sans';color:#d2d2d8">Reminder · 9:00 AM</div><div style="font:800 44px/1.2 'Plus Jakarta Sans';margin-top:10px">Take BP tablet</div></div>
+     <div class="tap" id="t6a"></div>
+     <div id="lab1" class="abs mk" style="left:0;width:540px;top:1200px;text-align:center;font-size:66px;color:#d9d9de">a reminder:<br>swiped away.</div></div>
+   <div id="sr" class="abs" style="left:540px;top:0;width:540px;height:1920px;overflow:hidden;background:#3a1c26"><img id="srimg" src="shots/07_ring.png" style="position:absolute;left:-270px;top:-120px;width:1080px;height:2340px;transform-origin:540px 650px"><div id="rings6" class="abs"></div><div class="tap" id="t6b"></div>
+     <div id="lab2" class="abs mk" style="left:0;width:540px;top:1200px;text-align:center;font-size:66px;color:#fff">medi-track:<br>keeps ringing.</div></div>
+   <div class="abs" style="left:537px;top:0;width:6px;height:1920px;background:#fff"></div>
+   <div id="facts" class="abs mk" style="left:0;width:1080px;top:1380px;text-align:center;font-size:96px;color:#fff"></div></div>
+ <!-- 7 CTA: the freeze frame -->
+ <div id="s7" class="scene"><div id="fz" class="full"><img src="shots/07_ring.png" style="position:absolute;left:0;top:-250px;width:1080px;height:2340px"><div id="tk7" class="abs" style="left:90px;top:1590px;width:900px;height:120px;border-radius:60px;background:#EE6C8E;opacity:0"></div><div class="tap" id="t7"></div></div>
+   <div id="fzflash" class="full" style="background:#fff;opacity:0"></div>
+   <div id="card7" class="abs" style="left:110px;top:520px;width:860px;padding:40px 46px 50px;background:#F4F1EA;color:#141416;border-radius:16px;box-shadow:0 40px 80px rgba(0,0,0,.6);transform:rotate(-3deg);opacity:0">
+     <div style="display:flex;align-items:center;gap:26px"><svg width="130" height="130" viewBox="0 0 130 130"><g transform="rotate(-35 65 65)"><rect x="25" y="45" width="80" height="40" rx="20" fill="#C93A62"/><rect x="65" y="45" width="40" height="40" rx="20" fill="#EE6C8E"/><rect x="62" y="45" width="6" height="40" fill="#C93A62"/></g><path d="M18 38 a52 52 0 0 1 22 -22 M110 92 a52 52 0 0 1 -22 22" stroke="#EE6C8E" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+       <div><div class="mk" style="font-size:110px;color:#141416">medi-track</div><div style="font:700 34px 'Plus Jakarta Sans';color:#C93A62;margin-top:6px">#003 · medicine reminders for the family</div></div></div>
+     <div class="mk" style="font-size:60px;margin-top:34px;line-height:1.2">free · offline · no account<br><span style="color:#C93A62">apk: link in bio</span></div>
+     <div style="font:700 30px 'Plus Jakarta Sans';color:#6a6a70;margin-top:26px">@wierd_stuff_i_make · android · play store coming soon</div></div></div>
+ <div id="gltop" class="full" style="z-index:25;pointer-events:none;opacity:0"></div>
+ <div id="grain" class="full" style="z-index:21;background:url(../journey/work/grain.png);mix-blend-mode:overlay;opacity:.22;pointer-events:none"></div>
+ <div id="cap"><span></span></div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const C = (x) => Math.max(0, Math.min(1, x)), P = (t, a, b) => C((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k;
+const eOut = (x) => 1 - Math.pow(1 - x, 3), eIn = (x) => x * x * x, eIO = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), ex = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const set = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+const hsh = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const S = 600 / 1080;   // screenshot px -> phone screen px
+// bars of the beat: 1.846 s. Cuts land on bar lines.
+const SC = [['s1', 0, 1.85], ['s2', 1.85, 7.38], ['s3', 7.38, 12.92], ['s4', 12.92, 16.62], ['s5', 16.62, 20.31], ['s6', 20.31, 25.85], ['s7', 25.85, 30]];
+const CUTS = { 1.85: 'glitch', 7.38: 'slide', 12.92: 'cube', 16.62: 'cubeglitch', 20.31: 'slide', 25.85: 'spin' };   // the picked kinds rotate: glitch, slide push, spin blur (cube turns carry the spin blur)
+const CAPS = [[.15, 1.84, "you've been doing medicine reminders wrong."], [2.3, 4.8, 'a message in the family chat is easy to miss.'], [4.95, 7.2, "here's the fix, in three steps."],
+  [7.55, 12.7, "step one: add the medicine, and pick who it's for."], [13.1, 16.4, 'step two: set how often, and before or after food.'], [16.75, 20.2, 'step three: at dose time, it rings like a phone call.'],
+  [20.5, 24.15, 'a notification gets swiped away. this keeps ringing until you act.'], [24.25, 25.85, 'free. offline. no account.'], [26.0, 30, 'medi-track. link in bio.']];
+const CHAT = [[2.45, 'me', 'amma, did you take your BP tablet?'], [3.35, 'amma', 'i think so?'], [4.25, 'me', 'before food or after?'], [5.15, 'amma', 'which one is the BP one?']];
+function build() {
+  let y = 330; $('#chat').innerHTML = CHAT.map(([t, who, txt], i) => { const me = who === 'me', h = txt.length > 24 ? 170 : 110; const el = `<div class="bub" data-t="${t}" style="${me ? 'right:60px;background:#EE6C8E;color:#1a0a10;border-bottom-right-radius:10px' : 'left:60px;background:#2A2A30;color:#ECECF0;border-bottom-left-radius:10px'};top:${y}px">${txt}<div style="font:600 24px 'Plus Jakarta Sans';opacity:.6;margin-top:8px;text-align:right">9:0${i + 1} pm</div></div>`; y += h + 70; return el; }).join('');
+  const rings = (n) => Array.from({ length: n }, (_, i) => `<div class="ring" style="position:absolute;border-radius:50%;border:6px solid rgba(255,255,255,.55)"></div>`).join('');
+  $('#rings').innerHTML = rings(3); $('#rings6').innerHTML = rings(3);
+}
+const tapAt = (el, x, y, t, a) => { const p = P(t, a, a + .4); set(el, { left: x * S + 'px', top: y * S + 'px', opacity: p > 0 && p < 1 ? 1 - p * .7 : 0, transform: `scale(${.7 + p * .6})` }); };
+const D = {};
+D.s1 = (t) => {   // the hook: the line slams in, "wrong." snaps in on the beat, the marker underline draws
+  const a = P(t, 0, .18), b = P(t, .55, .7); const sh = t < .35 ? (hsh(Math.floor(t * 60)) - .5) * 26 * (1 - t / .35) : 0;
+  set($('#h1'), { opacity: a > 0 ? 1 : 0, transform: `translate(${sh}px,${-sh * .5}px) scale(${a < 1 ? 1.5 - .5 * eOut(a) : 1})` });
+  const z = t < .55 ? 0 : (t < .75 ? 1 - eOut(P(t, .55, .75)) : 0);   // snap zoom on "wrong."
+  set($('#h2'), { opacity: b > 0 ? 1 : 0, transform: `scale(${b < 1 ? 2.2 - 1.2 * eOut(b) : 1 + .03 * (t - .7)}) rotate(-4deg)` });
+  $('#h3p').style.strokeDasharray = '1 1'; $('#h3p').style.strokeDashoffset = 1 - eOut(P(t, .8, 1.3));
+  set($('#s1'), { transform: `scale(${1 + .05 * eOut(P(t, .55, .65)) - .05 * eOut(P(t, .65, 1.2))})` });
+};
+D.s2 = (t) => {   // the family chat: bubbles pop in on the beat, the camera pushes in slowly
+  [...document.querySelectorAll('.bub')].forEach((b) => { const a = P(t, +b.dataset.t, +b.dataset.t + .22); set(b, { opacity: a > 0 ? 1 : 0, transform: `translateY(${(1 - eOut(a)) * 40}px) scale(${.85 + .15 * eOut(a)})` }); });
+  const f = P(t, 5.95, 6.2); set($('#fam'), { opacity: f > 0 ? 1 : 0, transform: `rotate(-6deg) scale(${f < 1 ? 1.6 - .6 * eOut(f) : 1})` });
+  set($('#chat'), { transform: `scale(${1 + .06 * eIO(P(t, 1.85, 7.38))})`, transformOrigin: '540px 700px' });
+};
+const phoneIn = (el, t, a) => set(el, { transform: `translateY(${(1 - ex(P(t, a, a + .6))) * 300}px) scale(${1 + .05 * eIO(P(t, a, a + 5))})` });
+D.s3 = (t) => { phoneIn($('#ph3'), t, 7.38); tapAt($('#t3a'), 420, 520, t, 9.1); tapAt($('#t3b'), 540, 2222, t, 10.7); };
+D.s4 = (t) => {   // medicines list, then a snap zoom onto the Telmisartan chips, then onto the Today card ("With food")
+  const onToday = t >= 15.2; $('#ph4i').setAttribute('src', onToday ? 'shots/01_today_dark.png' : 'shots/03_medicines.png');
+  const X = onToday ? 400 : 470, Y = onToday ? 1290 : 1215, fx = 220 + 20 + X * S, fy = 420 + 20 + Y * S;
+  const z = onToday ? lerp(1.15, 1.9, eOut(P(t, 15.2, 15.4))) + .05 * P(t, 15.4, 16.6) : (t < 14.2 ? 1 : lerp(1, 1.9, eOut(P(t, 14.2, 14.4))) + .05 * P(t, 14.4, 15.2));
+  set($('#z4'), { transform: z <= 1.001 ? 'none' : `translate(${540 - fx * z}px,${960 - fy * z}px) scale(${z})` });
+  phoneIn($('#ph4'), t, 12.92);
+};
+D.s5 = (t) => {   // Today, tap... then it rings: full screen, pulsing rings around the avatar
+  phoneIn($('#ph5'), t, 16.62); tapAt($('#t5'), 540, 1478, t, 17.7);
+  const r = P(t, 18.46, 18.62); set($('#ringfull'), { opacity: r, transform: `scale(${1.25 - .25 * eOut(r)})` });
+  const rs = [...document.querySelectorAll('#rings .ring')];
+  rs.forEach((e, i) => { const ph = ((t - 18.46) * 1.4 + i / 3) % 1, rad = 150 + ph * 260; set(e, { left: 540 - rad + 'px', top: 420 - rad + 'px', width: rad * 2 + 'px', height: rad * 2 + 'px', opacity: t > 18.46 ? (1 - ph) * .8 : 0 }); });
+  if (t > 18.46) set($('#ringfull'), { transform: `translate(${(hsh(Math.floor(t * 30)) - .5) * 10}px,${(hsh(Math.floor(t * 30) + 3) - .5) * 10}px)` });   // the phone buzzes
+};
+D.s6 = (t) => {   // split: the reminder is swiped away; the ring keeps going, and is answered with Taken
+  const sw = P(t, 21.6, 22.0); set($('#notif'), { transform: `translateX(${eIn(sw) * 620}px)`, opacity: 1 - sw });
+  const fp = P(t, 21.45, 22.0); set($('#t6a'), { left: lerp(150, 520, eIn(fp)) + 'px', top: '800px', opacity: fp > 0 && fp < 1 ? 1 : 0, transform: 'scale(.8)' });
+  set($('#lab1'), { opacity: P(t, 22.0, 22.2) }); set($('#lab2'), { opacity: P(t, 22.4, 22.6) });
+  const rs = [...document.querySelectorAll('#rings6 .ring')]; rs.forEach((e, i) => { const ph = ((t - 20.3) * 1.4 + i / 3) % 1, rad = 80 + ph * 200; set(e, { left: 270 - rad + 'px', top: 250 + 160 - rad + 'px', width: rad * 2 + 'px', height: rad * 2 + 'px', opacity: (1 - ph) * .7 }); });
+  set($('#srimg'), { transform: `translate(${(hsh(Math.floor(t * 30)) - .5) * 8}px,0) scale(.9)` });
+  const f = CAPS[7]; const fa = P(t, 24.25, 24.4); $('#facts').innerHTML = t > 24.25 ? 'free · offline<br>no account' : ''; set($('#facts'), { opacity: fa, transform: `scale(${1.3 - .3 * eOut(fa)}) rotate(-3deg)` });
+  set($('#sl'), { filter: `brightness(${1 - .25 * P(t, 22.2, 22.6)})` });
+};
+D.s7 = (t) => {   // tap Taken... freeze on the beat's last hit (27.69), a flash, the frame drains, the caption card drops in
+  tapAt($('#t7'), 540, 2024 - 250 * 1080 / 1080, t, 26.9);
+  set($('#tk7'), { opacity: t > 26.95 && t < 27.69 ? .35 : 0 });
+  const fr = t >= 27.69; set($('#fz'), { filter: fr ? 'grayscale(1) contrast(1.15) brightness(.55)' : 'none', transform: `scale(${fr ? 1.04 : 1 + .03 * P(t, 25.85, 27.69)})` });
+  $('#fzflash').style.opacity = fr ? Math.max(0, 1 - (t - 27.69) / .22) : 0;
+  const c = P(t, 27.8, 28.15); set($('#card7'), { opacity: c, transform: `rotate(-3deg) translateY(${(1 - eOut(c)) * -80}px) scale(${1.1 - .1 * eOut(c)})` });
+};
+function glitch(k, t) { const step = Math.floor(t * 30); $('#gdx').setAttribute('dx', (k * 30 * (hsh(step) - .3)).toFixed(1)); return k > 0 ? 'url(#gl)' : ''; }
+window.render = function (t) {
+  const cur = SC.find(([, a, b]) => t >= a && t < b) || SC[SC.length - 1];
+  SC.forEach(([id]) => { const e = $('#' + id); e.style.display = 'none'; e.style.transform = ''; e.style.filter = ''; e.style.zIndex = 1; e.style.clipPath = 'none'; });
+  const show = (id) => { const e = $('#' + id); e.style.display = 'block'; D[id](t); return e; };
+  const el = show(cur[0]); $('#gltop').style.opacity = 0;
+  for (const [cs, kind] of Object.entries(CUTS)) { const c = +cs, i = SC.findIndex((s) => s[1] === c), prev = SC[i - 1][0];
+    if (kind === 'glitch' && Math.abs(t - c) < .14) { const k = 1 - Math.abs(t - c) / .14; el.style.filter = glitch(k, t);
+      const step = Math.floor(t * 30); el.style.transform = `translateX(${(hsh(step) - .5) * 60 * k}px)`; el.style.clipPath = hsh(step + 1) > .5 ? `inset(${(hsh(step + 2) * 1700) | 0}px 0 0 0)` : 'none'; }
+    if (kind === 'slide' && t >= c && t < c + .36) { const k = eOut(P(t, c, c + .36)); const pe = show(prev); pe.style.zIndex = 1; el.style.zIndex = 2;
+      pe.style.transform = `translateY(${-k * 1920}px)`; el.style.transform = `translateY(${(1 - k) * 1920}px)`; }
+    if ((kind === 'cube' || kind === 'cubeglitch') && t >= c && t < c + .5) { const k = eIO(P(t, c, c + .5)); const pe = show(prev);
+      pe.style.transform = `translateZ(-540px) rotateY(${-90 * k}deg) translateZ(540px)`; el.style.transform = `translateZ(-540px) rotateY(${90 * (1 - k)}deg) translateZ(540px)`;
+      const bl = Math.sin(k * Math.PI) * 14; pe.style.filter = `blur(${bl}px)`; el.style.filter = `blur(${bl}px)` + (kind === 'cubeglitch' ? ' ' + glitch(Math.sin(k * Math.PI), t) : ''); }
+    if (kind === 'spin' && Math.abs(t - c) < .2) { const k = 1 - Math.abs(t - c) / .2, sgn = t < c ? 1 : -1;
+      el.style.transform = `rotate(${sgn * 28 * k}deg) scale(${1 + .25 * k})`; el.style.filter = `blur(${k * 22}px)`; }
+  }
+  $('#grain').style.backgroundPosition = `${(hsh(Math.floor(t * 24)) * 512) | 0}px ${(hsh(Math.floor(t * 24) + .5) * 512) | 0}px`;
+  const c = CAPS.find(([a, b]) => t >= a && t < b), cs = $('#cap span');
+  const hideCap = t >= 27.7 || t < 1.85;   // the freeze frame carries its own caption card
+  if (c && !hideCap) { if (cs.dataset.k !== c[2]) { cs.textContent = c[2]; cs.dataset.k = c[2]; } const a = eOut(P(t, c[0], c[0] + .15)); set($('#cap'), { opacity: a, transform: `translateY(${(1 - a) * 18}px) rotate(-1deg)` }); }
+  else $('#cap').style.opacity = 0;
+};
+build();
+window.ready = (async () => { await document.fonts.load("400 60px 'Permanent Marker'"); await document.fonts.load("700 40px 'Plus Jakarta Sans'"); await document.fonts.ready; return true; })();
+</script></body></html>
