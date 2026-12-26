@@ -16,11 +16,13 @@ const C = {
   sam: { night: { top: '#8C2F3B', topD: '#6E222D', bottom: '#3B5B86', feet: 'shoe' }, day: { top: '#8C2F3B', topD: '#6E222D', bottom: '#3B5B86', feet: 'shoe' }, hair: 'messy', h: 1.02 },
 };
 // ---------- head ----------
-function head(id, st, cx, cy) {
+function head(id, st, cx, cy, neckLen = 150) {
   const view = st.view || 'front', dir = st.dir || 1, e = st.expr || 'neutral', r = 104, skin = mix(SKIN, '#E9E4DE', (st.pale || 0) * .75);
   let s = '';
   const hairBack = { long: `M${cx - r - 8} ${cy - 6} C${cx - r - 22} ${cy + 90} ${cx - r + 4} ${cy + 150} ${cx - 60} ${cy + 160} L${cx + 60} ${cy + 160} C${cx + r - 4} ${cy + 150} ${cx + r + 22} ${cy + 90} ${cx + r + 8} ${cy - 6} Z`, short: '', messy: '' }[C[id].hair];
   if (view !== 'side' && hairBack) s += P(hairBack, HAIR);
+  if (view !== 'back' && C[id].hair === 'long') { const nw = view === 'side' ? 20 : 24, skinN = mix(SKIN, '#E9E4DE', (st.pale || 0) * .75);   // the neck sits in front of long hair
+    s += P(`M${cx - nw} ${cy + 70} L${cx - nw} ${cy + neckLen} Q${cx} ${cy + neckLen + 18} ${cx + nw} ${cy + neckLen} L${cx + nw} ${cy + 70} Z`, skinN, OW) + `<path d="M${cx - nw + 3} ${cy + 92} Q${cx} ${cy + 112} ${cx + nw - 3} ${cy + 92}" stroke="#000" stroke-opacity=".12" stroke-width="10" fill="none"/>`; }
   if (view === 'side' && C[id].hair === 'long') s += P(`M${cx - dir * 20} ${cy - r + 10} C${cx - dir * (r + 30)} ${cy - 40} ${cx - dir * (r + 24)} ${cy + 120} ${cx - dir * 30} ${cy + 156} C${cx - dir * 70} ${cy + 90} ${cx - dir * 40} ${cy} ${cx - dir * 20} ${cy - r + 10} Z`, HAIR);
   // ears
   if (view === 'front') [-1, 1].forEach((sd) => { s += P(`M${cx + sd * (r - 6)} ${cy - 4} c${sd * 22} -6 ${sd * 24} 34 ${sd * 2} 38`, skin, OW); });
@@ -123,7 +125,7 @@ function sprite(id, st = {}) {
 }
 // a head and shoulders on a pillow (for the bed shots): the head turned 90 degrees is done by the scene
 function headSprite(id, st = {}) { const o = C[id][st.outfit || 'night'];
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="420" viewBox="0 0 400 420">${DEFS}${P('M70 420 Q200 340 330 420 Z', o.top)}${P('M176 270 L176 372 Q200 386 224 372 L224 270 Z', SKIN)}${head(id, st, 200, 184)}</svg>`; }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="420" viewBox="0 0 400 420">${DEFS}${P('M70 420 Q200 340 330 420 Z', o.top)}${P('M176 270 L176 372 Q200 386 224 372 L224 270 Z', SKIN)}${head(id, st, 200, 184, 188)}</svg>`; }
 // Claire's hand reaching across the sheet
 function handSprite() { return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" viewBox="0 0 600 300">${DEFS}${limb(0, 180, 300, 165, 430, 150, 30, SKIN)}${P('M430 120 C470 104 520 110 540 128 C560 140 556 162 530 164 C510 172 470 176 440 172 Z', SKIN, OW)}${Ln('M470 132 l40 -4 M472 146 l46 0 M470 160 l40 4', 3)}${shade('M300 150 L540 128 L540 164 L300 190 Z')}</svg>`; }
 // Lily's portrait for the framed photo
