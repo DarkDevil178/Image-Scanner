@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #000; --ink: #ffffff; --font-display: "Montserrat", sans-serif; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #main { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: var(--font-display); }
+      .clip { position: absolute; inset: 0; }
+      #wrap { position: absolute; inset: 0; will-change: transform; }
+      #stage { width: 1080px; height: 1920px; display: block; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+      #captions { pointer-events: none; }
+      .cap { display: flex; align-items: center; justify-content: center; top: 1100px; height: 160px; bottom: auto; padding: 0 180px; text-align: center; }
+      .cap span { color: var(--c); font-weight: 800; font-size: 60px; line-height: 1.08; letter-spacing: -0.01em;
+        text-shadow: 0 0 3px #000, 0 3px 0 #000, 0 0 22px rgba(0,0,0,.85), 0 0 48px rgba(0,0,0,.6); }
+      #title { display: flex; flex-direction: column; align-items: center; top: 300px; height: 200px; bottom: auto; color: #fff; text-align: center; }
+      #title .t1 { font-weight: 800; font-size: 40px; letter-spacing: .1em; text-shadow: 0 0 20px rgba(0,0,0,.9); }
+      #title .t2 { margin-top: 14px; font-weight: 600; font-size: 30px; letter-spacing: .3em; color: #cfe0ff; text-shadow: 0 0 16px rgba(0,0,0,.9); }
+      .super { display: flex; align-items: center; justify-content: center; }
+      .super span { color: #fff; font-weight: 900; font-size: 92px; letter-spacing: .06em; text-align: center; padding: 0 160px; text-shadow: 0 4px 30px rgba(0,0,0,.85); }
+      #endcard { display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 42%, rgba(0,0,0,.35), rgba(0,0,0,.82) 70%); }
+      #endcard .q { color: #fff; font-weight: 900; font-size: %QSIZE%px; line-height: .95; letter-spacing: -0.02em; text-align: center; padding: 0 190px; text-shadow: 0 6px 40px rgba(0,0,0,.8); }
+      #endcard .nx { margin-top: 44px; color: #fff; background: #C8101C; font-weight: 800; font-size: 50px; letter-spacing: .14em; padding: 14px 34px 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="%DUR%" data-width="1080" data-height="1920">
+      <div id="film" class="clip" data-start="0" data-duration="%DUR%" data-track-index="0" data-track-kind="graphics">
+        <div id="wrap"><canvas id="stage" width="1080" height="1920"></canvas></div>
+        <div id="flash"></div>
+      </div>
+      <div id="title" class="clip" data-start="0" data-duration="2.6" data-track-index="1" data-track-kind="graphics">
+        <div class="t1">%T1%</div><div class="t2">%T2%</div>
+      </div>
+      <div id="endcard" class="clip" data-start="%CA%" data-duration="%CARDDUR%" data-track-index="1" data-track-kind="graphics">
+        <div class="q">%Q%</div>
+        <div class="nx">%NX%</div>
+      </div>
+      <div id="captions" class="clip" data-start="0" data-duration="%CAPEND%" data-track-index="2" data-track-kind="captions">
+%CAPS%
+      </div>
+%SUPERS%
+      <audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="%DUR%" data-track-index="4"></audio>
+    </div>
+    <script src="assets/lib/three.min.js"></script>
+    <script src="assets/lib/Pass.js"></script><script src="assets/lib/CopyShader.js"></script><script src="assets/lib/LuminosityHighPassShader.js"></script>
+    <script src="assets/lib/EffectComposer.js"></script><script src="assets/lib/RenderPass.js"></script><script src="assets/lib/ShaderPass.js"></script>
+    <script src="assets/lib/UnrealBloomPass.js"></script><script src="assets/lib/Reflector.js"></script><script src="assets/lib/SimplexNoise.js"></script><script src="assets/lib/SSAOShader.js"></script><script src="assets/lib/SSAOPass.js"></script><script src="assets/lib/RoomEnvironment.js"></script>
+    <script src="assets/lib/toys.js"></script><script src="assets/lib/engine.js"></script><script src="assets/lib/sets.js"></script><script src="assets/part.js"></script><script src="assets/vo/lines.js"></script>
+    <script>
+      // 3D: built once (after the canvas fonts load), then every frame is drawn from the seek time alone.
+      PWE.LINES = window.PW_LINES; let lastT = 0;
+      const ready = Promise.all([document.fonts.load("900 118px Inter"), document.fonts.load("700 34px Inter")]).catch(() => {})
+        .then(() => { PWE.build(document.getElementById("stage")); PWE.render(lastT); });
+      window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {}; window.__hf.buildReady.film = ready;
+      window.addEventListener("hf-seek", (e) => { lastT = e.detail.time; PWE.render(lastT); });
+      PWE.render(0);
+
+      // Cuts and transitions on the film layer: whip pans, focus racks, impact punches, flashes.
+      const tl = gsap.timeline({ paused: true });
+      const W = "#wrap";
+      const whip = (c, dir = 1) => {
+        tl.fromTo(W, { x: 0, filter: "blur(0px)" }, { x: -dir * 200, filter: "blur(22px)", duration: 0.14, ease: "power2.in", immediateRender: false }, c - 0.14);
+        tl.fromTo(W, { x: dir * 200, filter: "blur(22px)" }, { x: 0, filter: "blur(0px)", duration: 0.2, ease: "power3.out", immediateRender: false }, c);
+      };
+      const rack = (c) => {
+        tl.fromTo(W, { filter: "blur(0px)" }, { filter: "blur(16px)", duration: 0.16, ease: "power1.in", immediateRender: false }, c - 0.16);
+        tl.fromTo(W, { filter: "blur(16px)" }, { filter: "blur(0px)", duration: 0.3, ease: "power2.out", immediateRender: false }, c);
+      };
+      const punch = (c, s = 1.05) => tl.fromTo(W, { scale: s }, { scale: 1, duration: 0.35, ease: "power3.out", immediateRender: false }, c);
+      const flash = (c, o = 0.7, d = 0.12) => tl.fromTo("#flash", { opacity: o }, { opacity: 0, duration: d, ease: "power2.out", immediateRender: false }, c);
+      tl.set(W, { x: 0, scale: 1, filter: "blur(0px)" }, 0);
+%CUTS%
+%FLASHES%
+%SUPERANIM%
+      // the end card: the question slams in on the hit, the next part wipes in red
+      tl.set(W, { filter: "blur(10px)", scale: 1.04 }, %CA%);
+      tl.fromTo("#endcard .q", { opacity: 0, scale: 1.35, filter: "blur(14px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.26, ease: "power4.out" }, %CA% + 0.02);
+      tl.fromTo("#endcard .nx", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.32, ease: "power3.out" }, %CA% + 0.43);
+                  tl.to("#title > div", { opacity: 0, duration: 0.2, ease: "power1.in" }, 2.38);
+      document.querySelectorAll(".cap span").forEach((el) => {
+        const p = el.parentElement, s = +p.dataset.start;
+        tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.18, ease: "power2.out", immediateRender: false }, s);
+      });
+      tl.set({}, {}, %DUR%);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

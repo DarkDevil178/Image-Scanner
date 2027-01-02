@@ -1,0 +1,195 @@
+{
+ "title": "PART 2 \u00b7 THE DREAM AND THE KNIFE",
+ "duration": 42.4,
+ "cardAt": 39.6,
+ "card": [
+  "DID HE BLINK?",
+  "PART 3 NEXT"
+ ],
+ "qsize": 128,
+ "lines": [
+  [
+   "l1",
+   "adrian",
+   "I dream of this forest every night. I've never been there.",
+   0.5,
+   [
+    "I dream of this forest every night.",
+    "I've never been there."
+   ]
+  ],
+  [
+   "l2",
+   "adrian",
+   "That night, a scream woke me.",
+   7.75,
+   [
+    "That night, a scream woke me."
+   ]
+  ],
+  [
+   "l3",
+   "adrian",
+   "My sight had come back weeks before. Nobody knew. So I looked.",
+   11.0,
+   [
+    "My sight had come back weeks before.",
+    "Nobody knew.",
+    "So I looked."
+   ]
+  ],
+  [
+   "l4",
+   "adrian",
+   "It was my wife.",
+   23.7,
+   [
+    "It was my wife."
+   ]
+  ],
+  [
+   "l5",
+   "elena",
+   "Adrian? Are you awake?",
+   31.6,
+   [
+    "Adrian?",
+    "Are you awake?"
+   ]
+  ],
+  [
+   "l6",
+   "adrian",
+   "If I blinked, I was dead.",
+   35.95,
+   [
+    "If I blinked,",
+    "I was dead."
+   ]
+  ]
+ ],
+ "cuts": [
+  [
+   1.5,
+   "whip",
+   1
+  ],
+  [
+   3.2,
+   "punch",
+   1.06
+  ],
+  [
+   4.6,
+   "rack",
+   0
+  ],
+  [
+   5.8,
+   "punch",
+   1.08
+  ],
+  [
+   6.6,
+   "rack",
+   0
+  ],
+  [
+   8.5,
+   "whip",
+   -1
+  ],
+  [
+   10.2,
+   "punch",
+   1.08
+  ],
+  [
+   12.6,
+   "whip",
+   1
+  ],
+  [
+   14.0,
+   "rack",
+   0
+  ],
+  [
+   16.2,
+   "punch",
+   1.08
+  ],
+  [
+   17.8,
+   "whip",
+   -1
+  ],
+  [
+   20.0,
+   "punch",
+   1.05
+  ],
+  [
+   21.5,
+   "rack",
+   0
+  ],
+  [
+   25.2,
+   "punch",
+   1.1
+  ],
+  [
+   26.3,
+   "rack",
+   0
+  ],
+  [
+   27.2,
+   "whip",
+   1
+  ],
+  [
+   28.5,
+   "punch",
+   1.06
+  ],
+  [
+   29.7,
+   "whip",
+   -1
+  ],
+  [
+   31.4,
+   "rack",
+   0
+  ],
+  [
+   33.3,
+   "punch",
+   1.06
+  ],
+  [
+   35.8,
+   "rack",
+   0
+  ],
+  [
+   37.6,
+   "punch",
+   1.08
+  ]
+ ],
+ "flashes": [
+  [
+   7.3,
+   0.9,
+   0.25
+  ],
+  [
+   23.0,
+   0.4,
+   0.2
+  ]
+ ]
+}

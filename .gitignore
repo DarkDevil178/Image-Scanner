@@ -82,3 +82,10 @@ brag-output/mystery2/shots/
 brag-output/mystery2/*.gen.html
 brag-output/mystery2/bg/*.jpg
 brag-output/mystery2/bg/*.png
+# Perfect Witness parts: per-part copies of the shared libs, renders, voices and mixes stay local
+brag-output/perfect-witness/parts/*/assets/lib/
+brag-output/perfect-witness/parts/*/out/
+brag-output/perfect-witness/parts/*/.hyperframes/
+brag-output/perfect-witness/parts/*/assets/audio/
+brag-output/perfect-witness/parts/*/assets/vo/*.wav
+brag-output/perfect-witness/parts/*/node_modules/

@@ -37,6 +37,9 @@
     rourke: { skin: '#ECCDB3', hair: '#C9AB68', style: 'swoop', coat: '#22305A', coatKind: 'wool', inner: '#E2E4E8', innerKind: 'knit', trousers: '#1C2438', shoes: '#111', badge: 1, lapels: true, longCoat: false, h: 1.02 },
     nina: { skin: '#E9C6A8', hair: '#3A2418', style: 'bun', coat: '#8CC9BA', coatKind: 'knit', inner: '#8CC9BA', trousers: '#E4DCCB', shoes: '#C05A3A', moon: 1, scarf: 1, h: .96 },
     elena: { skin: '#EFD6C2', hair: '#6E1612', style: 'bob', coat: '#7C1A2C', coatKind: 'knit', inner: '#7C1A2C', trousers: null, skirt: 1, legs: '#EFD6C2', shoes: '#111', lips: 1, h: .95 },
+    elenacoat: { skin: '#EFD6C2', hair: '#6E1612', style: 'bob', coat: '#2A2A31', coatKind: 'wool', inner: '#7C1A2C', innerKind: 'knit', trousers: null, legs: '#EFD6C2', shoes: '#111', lips: 1, longCoat: true, lapels: true, bracelet: 1, h: .95 },
+    adamkid: { skin: '#E9C6A8', hair: '#3A2418', style: 'short', coat: '#2F4A6E', coatKind: 'wool', inner: '#D9D2C0', trousers: '#4A3A30', shoes: '#4A2C1C', moon: 1, h: .56, headK: 1.32 },
+    ninakid: { skin: '#E9C6A8', hair: '#3A2418', style: 'bun', coat: '#8CC9BA', coatKind: 'wool', inner: '#8CC9BA', trousers: '#E4DCCB', shoes: '#C05A3A', moon: 1, scarf: 1, h: .54, headK: 1.34 },
     ex1: { skin: '#E3B48E', hair: '#8A4A22', style: 'short', coat: '#4F6B4A', coatKind: 'wool', inner: '#C9C2B0', trousers: '#3A3A40', shoes: '#222', h: 1.03 },
     ex2: { skin: '#B07A54', hair: '#1A1A1A', style: 'buzz', coat: '#7A7F88', coatKind: 'knit', inner: '#7A7F88', trousers: '#2E3340', shoes: '#333', h: .99 },
   };
@@ -55,23 +58,24 @@
 
   // ---------- faces ----------
   const faceCache = {};
-  function faceTex(id, expr, talk, blink) {
-    const c0 = CAST[id], key = `${id}|${expr}|${Math.round(talk * 4)}|${blink > .5 ? 1 : 0}`; if (faceCache[key]) return faceCache[key];
+  function faceTex(id, expr, talk, blink, look = 0) {
+    const c0 = CAST[id], key = `${id}|${expr}|${Math.round(talk * 4)}|${blink > .5 ? 1 : 0}|${Math.round(look * 4)}`; if (faceCache[key]) return faceCache[key];
     const c = cv(1024, 512), x = c.getContext('2d'); x.fillStyle = c0.skin; x.fillRect(0, 0, 1024, 512);
     // soft skin variation
     for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${i % 2 ? '255,230,215' : '190,130,110'},${.025})`; x.beginPath(); x.arc(hash(i, 1, 3) * 1024, hash(i, 2, 3) * 512, 20 + hash(i, 3, 3) * 60, 0, 7); x.fill(); }
     const cx = 512, ey = 266, gap = 58, ink = '#1A1412', brow = c0.style === 'swoop' ? '#8F7240' : '#3A2A22';
     const E = { neutral: { lid: .42, bA: 0, bY: 0, m: 'line' }, calm: { lid: .5, bA: 0, bY: 0, m: 'line' }, accuse: { lid: .5, bA: .35, bY: 6, m: 'frown' }, angry: { lid: .35, bA: .45, bY: 8, m: 'shout' },
       shout: { lid: .1, bA: -.3, bY: -6, m: 'shout' }, surprised: { lid: 0, bA: -.25, bY: -10, m: 'o' }, broken: { lid: .45, bA: -.35, bY: 0, m: 'frown' }, smug: { lid: .5, bA: .1, bY: 2, m: 'smirk' },
-      sad: { lid: .5, bA: -.3, bY: 0, m: 'frown' }, smile: { lid: .45, bA: 0, bY: 0, m: 'smile' }, open: { lid: .15, bA: -.1, bY: -4, m: 'line' } }[expr] || { lid: .42, bA: 0, bY: 0, m: 'line' };
+      sad: { lid: .5, bA: -.3, bY: 0, m: 'frown' }, smile: { lid: .45, bA: 0, bY: 0, m: 'smile' }, open: { lid: .15, bA: -.1, bY: -4, m: 'line' }, fear: { lid: -.05, bA: -.4, bY: -12, m: 'line' }, asleep: { lid: .42, bA: 0, bY: 2, m: 'line' } }[expr] || { lid: .42, bA: 0, bY: 0, m: 'line' };
     // blush
     [-1, 1].forEach((s) => { const g = x.createRadialGradient(cx + s * 98, 302, 0, cx + s * 98, 302, 34); g.addColorStop(0, 'rgba(236,120,110,.42)'); g.addColorStop(1, 'rgba(236,120,110,0)'); x.fillStyle = g; x.fillRect(cx + s * 98 - 40, 262, 80, 80); });
     // eyes: small black almonds under a heavy upper lid (the sheets' sleepy look)
     [-1, 1].forEach((s) => { const ex = cx + s * gap;
       if (blink > .5) { x.strokeStyle = ink; x.lineWidth = 4; x.beginPath(); x.moveTo(ex - 13, ey); x.quadraticCurveTo(ex, ey + 5, ex + 13, ey); x.stroke(); return; }
-      x.fillStyle = ink; x.beginPath(); x.ellipse(ex, ey, 13, 12, 0, 0, 7); x.fill();
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(ex + s * -3 + 3, ey - 4, 2.6, 0, 7); x.fill();
-      const lidY = ey - 10 + 20 * E.lid; x.fillStyle = c0.skin; x.fillRect(ex - 16, ey - 24, 32, lidY - (ey - 24));
+      const px = ex + look * 7; if (E.lid < 0) { x.fillStyle = '#F6F1EA'; x.beginPath(); x.ellipse(ex, ey - 2, 17, 15, 0, 0, 7); x.fill(); }
+      x.fillStyle = ink; x.beginPath(); x.ellipse(px, ey, E.lid < 0 ? 9 : 13, E.lid < 0 ? 9 : 12, 0, 0, 7); x.fill();
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(px + s * -3 + 3, ey - 4, 2.6, 0, 7); x.fill();
+      const lidY = ey - 10 + 20 * Math.max(E.lid, -.4) - (E.lid < 0 ? 8 : 0); x.fillStyle = c0.skin; x.fillRect(ex - 16, ey - 24, 32, lidY - (ey - 24));
       x.strokeStyle = ink; x.lineWidth = 3.2; x.beginPath(); x.moveTo(ex - 15, lidY + 1 + (E.bA > .2 ? s * -3 : 0)); x.quadraticCurveTo(ex, lidY - 2, ex + 15, lidY + 1 + (E.bA > .2 ? s * 3 : 0)); x.stroke();
       // brows
       x.strokeStyle = brow; x.lineWidth = 4; x.lineCap = 'round'; const by = 224 + E.bY; x.beginPath(); x.moveTo(ex - 15, by + s * E.bA * -14 * -1 * (s > 0 ? 1 : -1)); x.lineTo(ex + 15, by + s * E.bA * 14 * (s > 0 ? 1 : -1) * -1); x.stroke(); });
@@ -116,9 +120,11 @@
     const skinM = new T.MeshPhysicalMaterial({ color: c.skin, roughness: .55, sheen: .5, sheenColor: new T.Color('#ff9c88'), sheenRoughness: .6 });
     // legs and shoes
     const legM = c.trousers ? cloth(c.trousers, 'knit', 3) : skinM;
-    [-1, 1].forEach((s) => { root.add(mesh(new T.CylinderGeometry(.037, .034, .52, 16), legM, s * .062, .3, 0));
-      const sh = mesh(new T.SphereGeometry(.05, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), M(c.shoes, { roughness: .3 }), s * .062, .02, .025); sh.scale.set(1, .85, 1.55); root.add(sh);
-      root.add(mesh(new T.CylinderGeometry(.052, .052, .012, 20), M('#151515'), s * .062, .006, .025).translateZ(0)); });
+    const legs = {};
+    [-1, 1].forEach((s) => { const hip = new T.Group(); hip.position.set(s * .062, .56, 0); root.add(hip); legs[s < 0 ? 'L' : 'R'] = hip;
+      hip.add(mesh(new T.CylinderGeometry(.037, .034, .52, 16), legM, 0, -.26, 0));
+      const sh = mesh(new T.SphereGeometry(.05, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), M(c.shoes, { roughness: .3 }), 0, -.54, .025); sh.scale.set(1, .85, 1.55); hip.add(sh);
+      hip.add(mesh(new T.CylinderGeometry(.052, .052, .012, 20), M('#151515'), 0, -.554, .025)); });
     // torso: inner layer, then the coat (open at the front where it has lapels)
     const torsoTop = 1.14, hem = c.longCoat ? .4 : c.skirt ? .5 : .56;
     const inner = mesh(lathe([[.001, torsoTop + .02], [.1, torsoTop + .01], [.175, torsoTop - .05], [.19, torsoTop - .16], [.185, .62], [.17, .55], [.001, .545]]), cloth(c.inner, c.innerKind || 'knit', 5)); inner.scale.z = .72; root.add(inner);
@@ -134,7 +140,7 @@
     if (c.fox) { root.add(mesh(new T.TorusGeometry(.09, .0025, 6, 32, Math.PI), M('#111'), 0, torsoTop - .02, .12).rotateZ(Math.PI)); fox = foxHalf(1); fox.position.set(0, torsoTop - .14, .155); fox.scale.setScalar(.55); root.add(fox); }
     // neck and head
     const neck = mesh(new T.CylinderGeometry(.036, .04, .2, 16), skinM, 0, torsoTop + .1, 0); root.add(neck);
-    const head = new T.Group(); head.position.set(0, 1.45, 0); root.add(head);
+    const head = new T.Group(); head.position.set(0, 1.45 + ((c.headK || 1) - 1) * .2, 0); root.add(head); const HK = c.headK || 1; head.scale.setScalar(HK);
     const R = .235, faceM = new T.MeshPhysicalMaterial({ map: faceTex(id, 'neutral', 0, 0), roughness: .55, sheen: .45, sheenColor: new T.Color('#ff9c88'), sheenRoughness: .6, normalMap: PW.normal('skin'), normalScale: new T.Vector2(.2, .2) });
     const skull = mesh(new T.SphereGeometry(R, 72, 48), faceM); skull.scale.set(1.0, .94, .97); skull.rotation.y = -Math.PI / 2; head.add(skull);
     [-1, 1].forEach((s) => { const e = mesh(new T.SphereGeometry(.04, 16, 12), skinM, s * R * .98, -.01, -.01); e.scale.set(.5, 1, .8); head.add(e); });
@@ -157,13 +163,19 @@
       const el = new T.Group(); el.position.set(0, -.25, 0); sh.add(el); el.add(mesh(new T.CapsuleGeometry(.029, .19, 6, 12), armM, 0, -.11, 0));
       const hand = new T.Group(); hand.position.set(0, -.245, 0); el.add(hand); const palm = mesh(new T.SphereGeometry(.032, 16, 12), skinM); palm.scale.set(.8, 1, .7); hand.add(palm);
       const finger = mesh(new T.CapsuleGeometry(.009, .04, 4, 8), skinM, 0, -.05, .01); finger.visible = false; hand.add(finger);
+      if (c.bracelet && s < 0) { const silver = M('#D8DCE2', { metalness: 1, roughness: .2 }); const br = mesh(new T.TorusGeometry(.034, .006, 8, 24), silver, 0, .03, 0); br.rotation.x = Math.PI / 2; hand.add(br);
+        for (let b = 0; b < 4; b++) { const a2 = b * 1.3 - 1.6; hand.add(mesh(new T.SphereGeometry(.009, 10, 8), silver, Math.cos(a2) * .036, .018, Math.sin(a2) * .036)); } }
       arm[s < 0 ? 'L' : 'R'] = { sh, el, hand, palm, finger }; });
-    const rig = { id, g, root, head, skull, hair, glasses, arm, fox, neck,
-      face(expr = 'neutral', talk = 0, blink = 0) { const t = faceTex(id, expr, talk, blink); if (faceM.map !== t) { faceM.map = t; faceM.needsUpdate = true; } },
+    const rig = { id, g, root, head, legs, skull, hair, glasses, arm, fox, neck,
+      face(expr = 'neutral', talk = 0, blink = 0, look = 0) { const t = faceTex(id, expr, talk, blink, look); if (faceM.map !== t) { faceM.map = t; faceM.needsUpdate = true; } },
       // life: breathing and a small head drift, phase-shifted per character (never in unison)
       life(t, seed = 0, amt = 1) { const b = Math.sin(t * 2.1 + seed * 1.7); root.scale.set(c.h * (1 - .004 * b * amt), c.h * (1 + .009 * b * amt), c.h * (1 - .004 * b * amt)); head.rotation.z = Math.sin(t * .7 + seed) * .025 * amt; },
       // a take: anticipation squash, overshoot, settle (k = seconds since the mood changed)
-      take(k, amt = 1) { const sy = k < 0 || k > 1.2 ? 1 : 1 - .07 * amt * Math.sin(Math.min(k, .08) / .08 * Math.PI) * (k < .08 ? 1 : 0) + .06 * amt * Math.sin((k - .08) * 15) * Math.exp(-(k - .08) * 6) * (k >= .08 ? 1 : 0), sx = 1 / Math.sqrt(sy); head.scale.set(sx, sy, sx); },
+      take(k, amt = 1) { const sy = k < 0 || k > 1.2 ? 1 : 1 - .07 * amt * Math.sin(Math.min(k, .08) / .08 * Math.PI) * (k < .08 ? 1 : 0) + .06 * amt * Math.sin((k - .08) * 15) * Math.exp(-(k - .08) * 6) * (k >= .08 ? 1 : 0), sx = 1 / Math.sqrt(sy); head.scale.set(sx * HK, sy * HK, sx * HK); },
+      // sit: legs swing forward from the hip (toy-doll style) and the body drops onto the seat
+      sit(k = 1) { legs.L.rotation.x = legs.R.rotation.x = -k * Math.PI / 2 * .92; root.position.y = -k * .12; },
+      // walk: legs and arms swing in opposition, a small bob (phase in radians)
+      walk(ph, amt = 1) { legs.L.rotation.x = Math.sin(ph) * .45 * amt; legs.R.rotation.x = -Math.sin(ph) * .45 * amt; root.position.y = Math.abs(Math.cos(ph)) * .015 * amt; },
       pose(p = {}) {   // p: {L:[shx, shz, elx], R:[...], finger: bool, flat: bool}
         ['L', 'R'].forEach((k) => { const a = arm[k], v = p[k] || [0.06, k === 'L' ? -.09 : .09, -.15]; a.sh.rotation.set(v[0], 0, v[1]); a.el.rotation.set(v[2], 0, 0); a.palm.scale.set(.8, 1, p.flat ? .35 : .7); });
         arm.R.finger.visible = !!p.finger; } };
@@ -179,4 +191,11 @@
     const ear = new T.Shape(); ear.moveTo(side * .03, .08); ear.lineTo(side * .065, .075); ear.lineTo(side * .058, .11); const e = new T.Mesh(new T.ShapeGeometry(ear), new T.MeshStandardMaterial({ color: '#2A1A14' })); e.position.z = .0235; g.add(e);
     const eye = new T.Mesh(new T.SphereGeometry(.006, 8, 6), new T.MeshStandardMaterial({ color: '#111' })); eye.position.set(side * .028, .04, .024); g.add(eye); return g; }
   PW.foxHalf = foxHalf;
+  // a kitchen knife, the blade wet along one edge
+  PW.knife = function () { const g = new T.Group(), steel = new T.MeshStandardMaterial({ color: '#b8bec6', metalness: 1, roughness: .22 });
+    const sh = new T.Shape(); sh.moveTo(0, 0); sh.lineTo(.042, 0); sh.quadraticCurveTo(.044, .15, .0, .26); sh.lineTo(0, 0);
+    const blade = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .002, bevelEnabled: true, bevelSize: .001, bevelThickness: .001, bevelSegments: 1 }), steel); blade.castShadow = true; blade.position.set(-.021, .0, -.001); g.add(blade);
+    const wet = new T.Mesh(new T.PlaneGeometry(.01, .17), new T.MeshPhysicalMaterial({ color: '#7a0a10', emissive: '#2a0204', roughness: .08, clearcoat: 1 })); wet.position.set(.004, .11, .0035); g.add(wet);
+    const handle = new T.Mesh(new T.CylinderGeometry(.012, .014, .1, 16), new T.MeshStandardMaterial({ color: '#15110f', roughness: .5 })); handle.position.y = -.05; handle.scale.z = .6; handle.castShadow = true; g.add(handle);
+    g.userData = { blade, wet }; return g; };
 })();

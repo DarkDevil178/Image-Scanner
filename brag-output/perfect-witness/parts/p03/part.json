@@ -1,0 +1,11 @@
+{ "title": "PART 3 · THE KNOCK", "duration": 42.4, "cardAt": 39.6, "card": ["WHAT DOES CALEB WANT?", "PART 4 NEXT"], "qsize": 112,
+  "lines": [
+    ["e1", "elena", "Go back to sleep, love.", 4.3, ["Go back to sleep, love."]],
+    ["a1", "adrian", "The whole building had heard Caleb shouting at Nina. The police already wanted him. I only had to nod.", 6.5, ["The whole building had heard", "Caleb shouting at Nina.", "The police already wanted him.", "I only had to nod."]],
+    ["e2", "elena", "Who is it at this hour?", 18.55, ["Who is it at this hour?"]],
+    ["c1", "caleb", "The judge said one voice isn't enough. They let me out.", 21.4, ["The judge said one voice isn't enough.", "They let me out."]],
+    ["a2", "adrian", "I had the other half. And a blind man can't ask about a necklace.", 28.9, ["I had the other half.", "And a blind man can't ask about a necklace."]],
+    ["c2", "caleb", "I'm your new neighbour. You're going to help me find who killed her.", 35.2, ["I'm your new neighbour.", "You're going to help me find who killed her."]] ],
+  "supers": [[14.05, 2.3, "TWO YEARS LATER"]],
+  "cuts": [[1.4,"rack",0],[2.9,"punch",1.08],[4.2,"rack",0],[7.6,"whip",1],[9.2,"rack",0],[11.2,"whip",-1],[12.6,"punch",1.08],[15.8,"rack",0],[17.2,"whip",1],[18.5,"punch",1.06],[19.6,"whip",1],[21.2,"punch",1.08],[22.8,"rack",0],[24.6,"punch",1.1],[25.8,"rack",0],[27.2,"punch",1.08],[28.7,"whip",-1],[30.4,"rack",0],[33.1,"whip",1],[34.6,"punch",1.06],[36.2,"rack",0],[38.2,"punch",1.06]],
+  "flashes": [[6.0, 0.9, 0.3], [14.0, 0.9, 0.35], [25.2, 0.3, 0.12]] }

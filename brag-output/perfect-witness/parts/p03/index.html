@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #000; --ink: #ffffff; --font-display: "Montserrat", sans-serif; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #main { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: var(--font-display); }
+      .clip { position: absolute; inset: 0; }
+      #wrap { position: absolute; inset: 0; will-change: transform; }
+      #stage { width: 1080px; height: 1920px; display: block; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+      #captions { pointer-events: none; }
+      .cap { display: flex; align-items: center; justify-content: center; top: 1100px; height: 160px; bottom: auto; padding: 0 180px; text-align: center; }
+      .cap span { color: var(--c); font-weight: 800; font-size: 60px; line-height: 1.08; letter-spacing: -0.01em;
+        text-shadow: 0 0 3px #000, 0 3px 0 #000, 0 0 22px rgba(0,0,0,.85), 0 0 48px rgba(0,0,0,.6); }
+      #title { display: flex; flex-direction: column; align-items: center; top: 300px; height: 200px; bottom: auto; color: #fff; text-align: center; }
+      #title .t1 { font-weight: 800; font-size: 40px; letter-spacing: .1em; text-shadow: 0 0 20px rgba(0,0,0,.9); }
+      #title .t2 { margin-top: 14px; font-weight: 600; font-size: 30px; letter-spacing: .3em; color: #cfe0ff; text-shadow: 0 0 16px rgba(0,0,0,.9); }
+      .super { display: flex; align-items: center; justify-content: center; }
+      .super span { color: #fff; font-weight: 900; font-size: 92px; letter-spacing: .06em; text-align: center; padding: 0 160px; text-shadow: 0 4px 30px rgba(0,0,0,.85); }
+      #endcard { display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 42%, rgba(0,0,0,.35), rgba(0,0,0,.82) 70%); }
+      #endcard .q { color: #fff; font-weight: 900; font-size: 112px; line-height: .95; letter-spacing: -0.02em; text-align: center; padding: 0 190px; text-shadow: 0 6px 40px rgba(0,0,0,.8); }
+      #endcard .nx { margin-top: 44px; color: #fff; background: #C8101C; font-weight: 800; font-size: 50px; letter-spacing: .14em; padding: 14px 34px 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="42.4" data-width="1080" data-height="1920">
+      <div id="film" class="clip" data-start="0" data-duration="42.4" data-track-index="0" data-track-kind="graphics">
+        <div id="wrap"><canvas id="stage" width="1080" height="1920"></canvas></div>
+        <div id="flash"></div>
+      </div>
+      <div id="title" class="clip" data-start="0" data-duration="2.6" data-track-index="1" data-track-kind="graphics">
+        <div class="t1">THE PERFECT WITNESS</div><div class="t2">PART 3 · THE KNOCK</div>
+      </div>
+      <div id="endcard" class="clip" data-start="39.6" data-duration="2.8" data-track-index="1" data-track-kind="graphics">
+        <div class="q">WHAT DOES CALEB WANT?</div>
+        <div class="nx">PART 4 NEXT</div>
+      </div>
+      <div id="captions" class="clip" data-start="0" data-duration="39.58" data-track-index="2" data-track-kind="captions">
+        <div id="cap-e1a" class="clip cap" data-start="4.3" data-duration="1.82" data-track-index="3" style="--c:#FF9DA6"><span>Go back to sleep, love.</span></div>
+        <div id="cap-a1a" class="clip cap" data-start="6.5" data-duration="1.41" data-track-index="3" style="--c:#FFFFFF"><span>The whole building had heard</span></div>
+        <div id="cap-a1b" class="clip cap" data-start="7.91" data-duration="1.13" data-track-index="3" style="--c:#FFFFFF"><span>Caleb shouting at Nina.</span></div>
+        <div id="cap-a1c" class="clip cap" data-start="9.04" data-duration="1.41" data-track-index="3" style="--c:#FFFFFF"><span>The police already wanted him.</span></div>
+        <div id="cap-a1d" class="clip cap" data-start="10.45" data-duration="1.66" data-track-index="3" style="--c:#FFFFFF"><span>I only had to nod.</span></div>
+        <div id="cap-e2a" class="clip cap" data-start="18.55" data-duration="1.61" data-track-index="3" style="--c:#FF9DA6"><span>Who is it at this hour?</span></div>
+        <div id="cap-c1a" class="clip cap" data-start="21.4" data-duration="1.78" data-track-index="3" style="--c:#FFD36B"><span>The judge said one voice isn't enough.</span></div>
+        <div id="cap-c1b" class="clip cap" data-start="23.18" data-duration="1.27" data-track-index="3" style="--c:#FFD36B"><span>They let me out.</span></div>
+        <div id="cap-a2a" class="clip cap" data-start="28.9" data-duration="1.27" data-track-index="3" style="--c:#FFFFFF"><span>I had the other half.</span></div>
+        <div id="cap-a2b" class="clip cap" data-start="30.17" data-duration="2.54" data-track-index="3" style="--c:#FFFFFF"><span>And a blind man can't ask about a necklace.</span></div>
+        <div id="cap-c2a" class="clip cap" data-start="35.2" data-duration="0.81" data-track-index="3" style="--c:#FFD36B"><span>I'm your new neighbour.</span></div>
+        <div id="cap-c2b" class="clip cap" data-start="36.01" data-duration="2.08" data-track-index="3" style="--c:#FFD36B"><span>You're going to help me find who killed her.</span></div>
+      </div>
+      <div id="super-0" class="clip super" data-start="14.05" data-duration="2.3" data-track-index="5" data-track-kind="graphics"><span>TWO YEARS LATER</span></div>
+      <audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="42.4" data-track-index="4"></audio>
+    </div>
+    <script src="assets/lib/three.min.js"></script>
+    <script src="assets/lib/Pass.js"></script><script src="assets/lib/CopyShader.js"></script><script src="assets/lib/LuminosityHighPassShader.js"></script>
+    <script src="assets/lib/EffectComposer.js"></script><script src="assets/lib/RenderPass.js"></script><script src="assets/lib/ShaderPass.js"></script>
+    <script src="assets/lib/UnrealBloomPass.js"></script><script src="assets/lib/Reflector.js"></script><script src="assets/lib/SimplexNoise.js"></script><script src="assets/lib/SSAOShader.js"></script><script src="assets/lib/SSAOPass.js"></script><script src="assets/lib/RoomEnvironment.js"></script>
+    <script src="assets/lib/toys.js"></script><script src="assets/lib/engine.js"></script><script src="assets/lib/sets.js"></script><script src="assets/part.js"></script><script src="assets/vo/lines.js"></script>
+    <script>
+      // 3D: built once (after the canvas fonts load), then every frame is drawn from the seek time alone.
+      PWE.LINES = window.PW_LINES; let lastT = 0;
+      const ready = Promise.all([document.fonts.load("900 118px Inter"), document.fonts.load("700 34px Inter")]).catch(() => {})
+        .then(() => { PWE.build(document.getElementById("stage")); PWE.render(lastT); });
+      window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {}; window.__hf.buildReady.film = ready;
+      window.addEventListener("hf-seek", (e) => { lastT = e.detail.time; PWE.render(lastT); });
+      PWE.render(0);
+
+      // Cuts and transitions on the film layer: whip pans, focus racks, impact punches, flashes.
+      const tl = gsap.timeline({ paused: true });
+      const W = "#wrap";
+      const whip = (c, dir = 1) => {
+        tl.fromTo(W, { x: 0, filter: "blur(0px)" }, { x: -dir * 200, filter: "blur(22px)", duration: 0.14, ease: "power2.in", immediateRender: false }, c - 0.14);
+        tl.fromTo(W, { x: dir * 200, filter: "blur(22px)" }, { x: 0, filter: "blur(0px)", duration: 0.2, ease: "power3.out", immediateRender: false }, c);
+      };
+      const rack = (c) => {
+        tl.fromTo(W, { filter: "blur(0px)" }, { filter: "blur(16px)", duration: 0.16, ease: "power1.in", immediateRender: false }, c - 0.16);
+        tl.fromTo(W, { filter: "blur(16px)" }, { filter: "blur(0px)", duration: 0.3, ease: "power2.out", immediateRender: false }, c);
+      };
+      const punch = (c, s = 1.05) => tl.fromTo(W, { scale: s }, { scale: 1, duration: 0.35, ease: "power3.out", immediateRender: false }, c);
+      const flash = (c, o = 0.7, d = 0.12) => tl.fromTo("#flash", { opacity: o }, { opacity: 0, duration: d, ease: "power2.out", immediateRender: false }, c);
+      tl.set(W, { x: 0, scale: 1, filter: "blur(0px)" }, 0);
+      rack(1.4);
+      punch(2.9, 1.08);
+      rack(4.2);
+      whip(7.6, 1);
+      rack(9.2);
+      whip(11.2, -1);
+      punch(12.6, 1.08);
+      rack(15.8);
+      whip(17.2, 1);
+      punch(18.5, 1.06);
+      whip(19.6, 1);
+      punch(21.2, 1.08);
+      rack(22.8);
+      punch(24.6, 1.1);
+      rack(25.8);
+      punch(27.2, 1.08);
+      whip(28.7, -1);
+      rack(30.4);
+      whip(33.1, 1);
+      punch(34.6, 1.06);
+      rack(36.2);
+      punch(38.2, 1.06);
+      flash(6.0, 0.9, 0.3);
+      flash(14.0, 0.9, 0.35);
+      flash(25.2, 0.3, 0.12);
+      tl.fromTo("#super-0 span", { opacity: 0, scale: 1.18, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, 14.05);
+      tl.to("#super-0 span", { opacity: 0, duration: 0.3, ease: "power2.in" }, 16.03);
+      // the end card: the question slams in on the hit, the next part wipes in red
+      tl.set(W, { filter: "blur(10px)", scale: 1.04 }, 39.6);
+      tl.fromTo("#endcard .q", { opacity: 0, scale: 1.35, filter: "blur(14px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.26, ease: "power4.out" }, 39.6 + 0.02);
+      tl.fromTo("#endcard .nx", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.32, ease: "power3.out" }, 39.6 + 0.43);
+                  tl.to("#title > div", { opacity: 0, duration: 0.2, ease: "power1.in" }, 2.38);
+      document.querySelectorAll(".cap span").forEach((el) => {
+        const p = el.parentElement, s = +p.dataset.start;
+        tl.fromTo(el, { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.18, ease: "power2.out", immediateRender: false }, s);
+      });
+      tl.set({}, {}, 42.4);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
