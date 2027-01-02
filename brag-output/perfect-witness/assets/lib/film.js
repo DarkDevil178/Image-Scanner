@@ -204,36 +204,50 @@
   function talk(id, t) { const L = PWF.LINES; if (!L) return 0; for (const k in L) { const l = L[k]; if (l.who === id && t >= l.t && t < l.t + l.d) return l.env[Math.min(l.env.length - 1, Math.floor((t - l.t) * 30))] || 0; } return 0; }
   function shake(t, t0, amp = .03, dur = .5) { const k = seg(t, t0, t0 + dur); if (k <= 0 || k >= 1) return [0, 0]; const a = amp * (1 - k) * (1 - k); return [Math.sin(t * 90) * a, Math.cos(t * 77) * a]; }
   const SHOTS = [
-    // 0-2.4 the line-up through the glass, Adrian's head in the foreground
-    { a: 0, b: 2.4, set: 'lineup', cam: (t) => ({ p: L3([.35, 1.78, 2.9], [.3, 1.7, 2.4], eo(t / 2.4)), l: [.1, 1.35, -2.4], fov: 50 }) },
-    // 2.4-5 Adrian through the glass, lifts one finger
-    { a: 2.4, b: 5.0, set: 'lineup', cam: (t) => ({ p: L3([-.18, 1.52, -.9], [-.22, 1.52, -.6], eo((t - 2.4) / 2.6)), l: [-.3, 1.42, 1.2], fov: 30 }) },
-    // 5-6.4 Caleb lunges at the glass
+    // 0-1.3 HOOK (frame 0): the blind witness's black lenses, the three suspects reflected in them
+    { a: 0, b: 1.3, set: 'lineup', cam: (t) => ({ p: L3([-.29, 1.45, .4], [-.293, 1.45, .47], eo(t / 1.3)), l: [-.3, 1.45, 1.2], fov: 40 }) },
+    // 1.3-2.6 the line-up through the glass
+    { a: 1.3, b: 2.6, set: 'lineup', cam: (t) => ({ p: L3([.35, 1.78, 2.9], [.3, 1.7, 2.5], eo((t - 1.3) / 1.3)), l: [.1, 1.35, -2.4], fov: 50 }) },
+    // 2.6-3.8 Adrian through the glass, lifts one finger
+    { a: 2.6, b: 3.8, set: 'lineup', cam: (t) => ({ p: L3([-.18, 1.52, -.85], [-.2, 1.52, -.7], eo((t - 2.6) / 1.2)), l: [-.3, 1.42, 1.2], fov: 30 }) },
+    // 3.8-5.0 number three: Caleb hears it
+    { a: 3.8, b: 5.0, set: 'lineup', cam: (t) => ({ p: L3([1.1, 1.45, -1.05], [1.12, 1.44, -1.2], eo((t - 3.8) / 1.2)), l: [1.15, 1.3, -2.45], fov: 40 }) },
+    // 5.0-6.4 Caleb lunges at the glass
     { a: 5.0, b: 6.4, set: 'lineup', cam: (t) => { const [sx, sy] = shake(t, 5.95, .05); return { p: [.55 + sx, 1.25 + sy, 1.6], l: [1.15, 1.35, -1.2], fov: 46 }; } },
-    // 6.4-10.4 Caleb's face at the glass, breath fogging it
-    { a: 6.4, b: 10.4, set: 'lineup', cam: (t) => ({ p: L3([1.0, 1.5, 1.45], [1.04, 1.48, 1.2], eo((t - 6.4) / 4)), l: [1.15, 1.38, -.3], fov: 36 }) },
-    // 10.4-12 Adrian, unmoved; the camera pushes into his lenses
+    // 6.4-8.3 his face at the glass, breath fogging it
+    { a: 6.4, b: 8.3, set: 'lineup', cam: (t) => ({ p: L3([1.0, 1.5, 1.45], [1.03, 1.48, 1.25], eo((t - 6.4) / 1.9)), l: [1.15, 1.38, -.3], fov: 36 }) },
+    // 8.3-10.4 his palms flat on the glass
+    { a: 8.3, b: 10.4, set: 'lineup', cam: (t) => ({ p: L3([1.5, 1.32, 1.0], [1.45, 1.3, .85], eo((t - 8.3) / 2.1)), l: [1.12, 1.3, -.2], fov: 34 }) },
+    // 10.4-12 Adrian, unmoved; push into the lenses
     { a: 10.4, b: 12.0, set: 'lineup', cam: (t) => ({ p: L3([-.26, 1.48, .1], [-.29, 1.46, .5], eio((t - 10.4) / 1.6)), l: [-.3, 1.45, 1.2], fov: 34 }) },
     // 12-14.4 ECU: Rourke's reflection slides across the black lenses
     { a: 12.0, b: 14.4, set: 'lineup', cam: (t) => ({ p: L3([-.29, 1.45, .5], [-.295, 1.45, .44], eo((t - 12) / 2.4)), l: [-.3, 1.45, 1.2], fov: 38 }) },
-    // 14.4-17.6 Adrian answers, Rourke soft beside him
-    { a: 14.4, b: 17.6, set: 'lineup', cam: (t) => ({ p: L3([.15, 1.55, .12], [.12, 1.55, .22], eo((t - 14.4) / 3.2)), l: [.05, 1.4, 1.5], fov: 50 }) },
+    // 14.4-16.0 Adrian answers
+    { a: 14.4, b: 16.0, set: 'lineup', cam: (t) => ({ p: L3([.15, 1.55, .12], [.13, 1.55, .2], eo((t - 14.4) / 1.6)), l: [.05, 1.4, 1.5], fov: 50 }) },
+    // 16.0-17.6 Rourke, not convinced
+    { a: 16.0, b: 17.6, set: 'lineup', cam: (t) => ({ p: L3([-.02, 1.55, .62], [.02, 1.55, .7], eo((t - 16) / 1.6)), l: [.5, 1.35, 1.75], fov: 42 }) },
     // 17.6-19 Caleb slides down the glass
     { a: 17.6, b: 19.0, set: 'lineup', cam: (t) => ({ p: [1.08, 1.32, .9], l: [1.15, 1.2, -.3], fov: 36 }) },
     // 19-21.2 the cell door slams
     { a: 19.0, b: 21.2, set: 'cell', cam: (t) => { const [sx, sy] = shake(t, 19.32, .06, .6); return { p: L3([.3 + sx, 1.45 + sy, 2.4], [.25 + sx, 1.42 + sy, 2.1], eo((t - 19) / 2.2)), l: [.1, 1.25, -.4], fov: 40 }; } },
-    // 21.2-25 the newspaper lands: THE PERFECT WITNESS
-    { a: 21.2, b: 25.0, set: 'paper', cam: (t) => ({ p: L3([.02, 1.15, .28], [.0, .78, .16], eio((t - 21.6) / 3.2)), l: [0, 0, -.02], fov: 40, up: [0, 0, -1] }) },
-    // 25-27.8 home: the keys dropped by the sink (half a wooden fox)
-    { a: 25.0, b: 27.8, set: 'bath', cam: (t) => ({ p: L3([.62, 1.1, .2], [.58, 1.06, .12], eo((t - 25) / 2.8)), l: [.42, .92, -.2], fov: 38 }) },
-    // 27.8-30.2 over his shoulder into the mirror: the glasses come off
+    // 21.2-23 the newspaper lands: THE PERFECT WITNESS
+    { a: 21.2, b: 23.0, set: 'paper', cam: (t) => ({ p: L3([.02, 1.15, .28], [.0, .85, .2], eio((t - 21.5) / 1.5)), l: [0, 0, -.02], fov: 40, up: [0, 0, -1] }) },
+    // 23-25 push into his photo: the hero in dark glasses
+    { a: 23.0, b: 25.0, set: 'paper', cam: (t) => ({ p: L3([-.09, .46, .09], [-.095, .3, .09], eo((t - 23) / 2)), l: [-.0975, 0, .089], fov: 40, up: [0, 0, -1] }) },
+    // 25-26.3 home: the keys dropped by the sink (half a wooden fox)
+    { a: 25.0, b: 26.3, set: 'bath', cam: (t) => ({ p: L3([.62, 1.1, .2], [.59, 1.07, .14], eo((t - 25) / 1.3)), l: [.42, .92, -.2], fov: 38 }) },
+    // 26.3-27.8 Adrian alone at the sink
+    { a: 26.3, b: 27.8, set: 'bath', cam: (t) => ({ p: L3([.85, 1.55, 1.35], [.8, 1.53, 1.25], eo((t - 26.3) / 1.5)), l: [0, 1.35, -.1], fov: 40 }) },
+    // 27.8-30.2 from the mirror: the glasses come off
     { a: 27.8, b: 30.2, set: 'bath', pov: 1, cam: (t) => ({ p: L3([0, 1.42, -.75], [0, 1.43, -.65], eo((t - 27.8) / 2.4)), l: [0, 1.36, .45], fov: 34 }) },
-    // 30.2-33 his own eyes in the mirror
+    // 30.2-33 his own eyes: he can see
     { a: 30.2, b: 33.0, set: 'bath', pov: 1, cam: (t) => ({ p: L3([0, 1.47, -.62], [0, 1.47, -.5], eo((t - 30.2) / 2.8)), l: [0, 1.47, .45], fov: 32 }) },
-    // 33-35.5 the hot tap, steam
+    // 33-35.5 the hot tap, water and caustics, steam
     { a: 33.0, b: 35.5, set: 'bath', cam: (t) => ({ p: L3([.38, 1.62, .28], [.34, 1.58, .2], eo((t - 33) / 2.5)), l: [0, .96, -.33], fov: 32 }) },
-    // 35.5-40 the mirror fogs; SO CAN I
-    { a: 35.5, b: 40.0, set: 'bath', cam: (t) => ({ p: L3([.26, 2.16, 1.5], [.24, 2.14, 1.36], eo((t - 35.5) / 4.5)), l: [0, 1.58, -.55], fov: 38 }) },
+    // 35.5-37 steam crawls up the mirror over his reflection
+    { a: 35.5, b: 37.0, set: 'bath', cam: (t) => ({ p: L3([-.5, 1.78, 1.0], [-.46, 1.76, .9], eo((t - 35.5) / 1.5)), l: [.06, 1.56, -.55], fov: 32 }) },
+    // 37-39.55 SO CAN I
+    { a: 37.0, b: 42.6, set: 'bath', cam: (t) => ({ p: L3([.26, 2.16, 1.5], [.24, 2.14, 1.38], eo((Math.min(t, 39.5) - 37) / 2.5)), l: [0, 1.58, -.55], fov: 38 }) },
   ];
   PWF.SHOTS = SHOTS; PWF.S = S; PWF.comp = () => comp; PWF.cam = () => cam;
   // the letters: finger strokes revealed in order
@@ -253,38 +267,42 @@
       if (f >= 1) { const low = pts.reduce((m, p) => (p[1] > m[1] ? p : m)), dl = cl(n - si - 1, 0, 1.5) * (30 + (si * 37) % 50); x.lineWidth = 7; x.beginPath(); x.moveTo(low[0], low[1]); x.lineTo(low[0] + 1, low[1] + dl); x.stroke(); x.beginPath(); x.arc(low[0] + 1, low[1] + dl, 5, 0, 7); x.fill(); } });
     x.restore();
   }
+  // keyed moods -> the current mood and the seconds since it changed (drives the take)
+  const mood = (t, keys) => { let m = keys[0][1], t0 = -9; for (const [kt, km] of keys) if (t >= kt) { m = km; t0 = kt; } return [m, t - t0]; };
   PWF.render = function (t) {
-    if (!built) return; t = cl(t, 0, 39.999); const sh = SHOTS.find((s) => t >= s.a && t < s.b) || SHOTS[SHOTS.length - 1]; const st = S[sh.set];
+    if (!built) return; t = cl(t, 0, 42.6); const card = t >= 39.62; if (card) t = 39.0; const sh = SHOTS.find((s) => t >= s.a && t < s.b) || SHOTS[SHOTS.length - 1]; const st = S[sh.set];
     const c = sh.cam(t); cam.up.set(...(c.up || [0, 1, 0])); cam.fov = c.fov; cam.position.set(...c.p); cam.lookAt(...c.l); cam.updateProjectionMatrix();
     let exposure = 1, tint = [1, 1, 1], flash = 0, fade = 0;
     if (sh.set === 'lineup') {
       const L = st; tint = [.86, .96, 1.14]; exposure = 1.0; L.beams.forEach((b) => (b.material.uniforms.t.value = t));
       // Adrian: still, finger up at 2.7-5
-      const fing = t > 2.65 && t < 5.2; const fk = eo(seg(t, 2.65, 3.0));
-      L.adrian.pose({ R: [lerp(.06, -.55, fk), lerp(.09, .05, fk), lerp(-.15, -1.75, fk)], finger: fing && fk > .5, L: [.04, -.09, -.2] });
-      L.adrian.face(t > 14.4 && t < 17.6 ? 'calm' : 'neutral', talk('adrian', t), 0); L.adrian.head.rotation.set(t > 14.4 && t < 17.6 ? .02 : 0, t > 14.4 && t < 17.6 ? -.12 : 0, 0);
+      const fing = t > 2.75 && t < 5.2; const dip = Math.sin(seg(t, 2.6, 2.75) * Math.PI) * .12, fk = eo(seg(t, 2.75, 3.05)), chin = eo(seg(t, 2.85, 3.3)) * (1 - seg(t, 5.0, 5.4));
+      L.adrian.pose({ R: [lerp(.06, -.55, fk) + dip, lerp(.09, .05, fk), lerp(-.15, -1.75, fk) + dip * .5], finger: fing && fk > .5, L: [.04, -.09, -.2] }); L.adrian.life(t, 0, .6);
+      L.adrian.face(t > 14.4 && t < 17.6 ? 'calm' : 'neutral', talk('adrian', t), 0); L.adrian.head.rotation.x = (t > 14.4 && t < 17.6 ? .02 : 0) - chin * .08; L.adrian.head.rotation.y = t > 14.4 && t < 17.6 ? -.12 : 0;
       // Caleb: still in line, lunges at 5.2, hands on the glass, shouts, slides down
-      const cal = L.caleb, lunge = eio(seg(t, 5.2, 5.95)), slide = eio(seg(t, 17.7, 18.9));
-      cal.g.position.set(1.15, -slide * .35, lerp(-2.45, -.28, lunge)); const up = lunge > .6;
-      cal.pose(up ? { L: [-1.35 + slide * .5, -.1, -.35], R: [-1.35 + slide * .5, .1, -.35], flat: true } : { L: [lerp(.06, -.8, lunge), -.09, -.2], R: [lerp(.06, -.8, lunge), .09, -.2] });
-      cal.head.rotation.set(up ? .05 + slide * .2 : 0, 0, 0); cal.face(t > 5.2 ? (t > 9.2 ? 'broken' : 'angry') : 'sad', talk('caleb', t), t < 5 ? blinkAt(t, 1) : 0);
+      const cal = L.caleb, back = Math.sin(seg(t, 4.95, 5.25) * Math.PI), lunge = eio(seg(t, 5.2, 5.95)), armK = eio(seg(t, 5.3, 5.98)), slide = eio(seg(t, 17.7, 18.9)), hit = t > 5.95 ? Math.exp(-(t - 5.95) * 9) * Math.sin((t - 5.95) * 30) : 0;
+      cal.g.position.set(1.15, -slide * .35, lerp(-2.45, -.28, lunge)); cal.g.rotation.x = -back * .12 + Math.sin(lunge * Math.PI) * .22 - hit * .05; const up = armK > .7; cal.life(t, 2, up ? .4 : 1);
+      cal.pose(up ? { L: [-1.35 + slide * .5 + hit * .1, -.1, -.35], R: [-1.32 + slide * .5 - hit * .08, .12, -.38], flat: true } : { L: [lerp(.06 + back * .3, -1.2, armK), -.09, lerp(-.2, -.4, armK)], R: [lerp(.06 + back * .25, -1.15, armK * .95), .09, lerp(-.2, -.45, armK)] });
+      const [cm, ck] = mood(t, [[0, 'sad'], [3.95, 'surprised'], [5.15, 'angry'], [9.2, 'broken']]); cal.take(ck, cm === 'surprised' ? 1.2 : 1);
+      cal.head.rotation.set((up ? .05 + slide * .2 : 0) + lunge * .12 * (1 - armK * .6), t > 3.9 && t < 17.6 ? -.22 * eo(seg(t, 3.9, 4.2)) : 0, 0); cal.face(cm, talk('caleb', t), t < 3.9 ? blinkAt(t, 1) : 0);
       const br = t < 6.0 ? 0 : (t < 7.35 ? .35 : Math.max(.25, talk('caleb', t) * .9 + (t < 10 ? .5 : .5 - (t - 10) * .15))); L.breath.material.opacity = cl(br, 0, .85) * .42 * (1 - slide * .6); L.breath.position.y = 1.3 - slide * .34; L.breath.scale.setScalar(.8 + br * .5);
-      L.men[0].face('neutral', 0, blinkAt(t, 3)); L.men[1].face(t > 5.5 ? 'surprised' : 'neutral', 0, blinkAt(t, 5)); L.men[1].head.rotation.y = t > 5.5 ? -.5 : 0; L.men[0].head.rotation.y = t > 5.6 ? -.35 : 0;
+      L.men[0].face('neutral', 0, blinkAt(t, 3)); L.men[1].face(t > 5.5 ? 'surprised' : 'neutral', 0, blinkAt(t, 5)); L.men[1].take(t - 5.5, .8); L.men[1].head.rotation.y = -.5 * eo(seg(t, 5.5, 5.75)); L.men[0].head.rotation.y = -.35 * eo(seg(t, 5.65, 5.95)); L.men[0].life(t, 4); L.men[1].life(t, 6);
       // Rourke: walks behind the camera during the ECU (seen only in the lenses), then stands by Adrian
       const walk = seg(t, 12.0, 14.2); const rz = t < 12 ? 2.4 : t < 14.4 ? .3 : 1.75, rx = t < 12 ? 1.4 : t < 14.4 ? lerp(.55, -1.15, walk) : .5; L.rkey.intensity = t >= 10.4 && t < 14.4 ? 3.2 : 0; L.rkey.position.set(rx + .15, 1.55, rz + .4); L.rourke.head.rotation.y = t < 14.4 ? 1.0 : 0;
       L.rourke.g.position.set(rx, 0, rz); L.rourke.g.rotation.y = t < 14.4 ? -Math.PI / 2 : -2.3; L.rourke.face(t > 13 && t < 14.4 ? 'accuse' : 'listen', talk('rourke', t), blinkAt(t, 7));
-      L.rourke.pose({ R: [.05, .5, -1.3], L: [.06, -.09, -.15] });
-      if (t >= 10.4 && t < 17.6) { L.adrian.glasses.visible = false; L.cube.position.copy(L.adrian.glasses.getWorldPosition(new T.Vector3())); L.cube.update(R, L.scene); L.adrian.glasses.visible = true; }
+      const stepP = walk * 7 * Math.PI, walking = t >= 12 && t < 14.3; if (walking) L.rourke.g.position.y = Math.abs(Math.sin(stepP)) * .018; L.rourke.life(t, 8, walking ? .3 : 1); L.rourke.take(t - 13.1, .7);
+      L.rourke.pose(walking ? { R: [.06 + Math.sin(stepP) * .25, .09, -.25], L: [.06 - Math.sin(stepP + .3) * .22, -.09, -.2] } : { R: [.05, .5, -1.3], L: [.06, -.09, -.15] });
+      if (t < 1.3 || (t >= 10.4 && t < 17.6)) { L.adrian.glasses.visible = false; L.cube.position.copy(L.adrian.glasses.getWorldPosition(new T.Vector3())); L.cube.update(R, L.scene); L.adrian.glasses.visible = true; }
     } else if (sh.set === 'cell') {
       const C = st; tint = [1.05, 1.0, .92]; exposure = 1.1; C.beams.forEach((b) => (b.material.uniforms.t.value = t));
       const k = eio(seg(t, 19.0, 19.32)); C.bars.position.x = lerp(1.9, 0, Math.pow(seg(t, 19.0, 19.32), 2)); C.bars.position.x += Math.sin((t - 19.32) * 40) * .01 * Math.max(0, 1 - (t - 19.32) * 3) * (t > 19.32 ? 1 : 0);
       C.bulb.rotation.z = t > 19.32 ? Math.sin((t - 19.32) * 5) * .12 * Math.exp(-(t - 19.32) * .8) : 0;
-      C.caleb.face('broken', 0, blinkAt(t, 9)); C.caleb.head.rotation.x = .15; C.caleb.pose({ L: [.06, -.09, -.2], R: [.06, .09, -.2] });
+      C.caleb.face(t > 19.32 && t < 19.9 ? 'surprised' : 'broken', 0, blinkAt(t, 9)); C.caleb.take(t - 19.32, 1.1); C.caleb.life(t, 3); C.caleb.head.rotation.x = .15 - (t > 19.32 ? Math.exp(-(t - 19.32) * 5) * .2 : 0); C.caleb.pose({ L: [.06, -.09, -.2], R: [.06, .09, -.2] });
       flash = t < 19.18 ? cl(1 - (t - 19.0) / .18) * .9 : 0;
     } else if (sh.set === 'paper') {
       const P = st; tint = [1.08, 1.0, .9]; exposure = 1.1; const f = seg(t, 21.2, 21.5), land = eo(f);
       P.sheet.rotation.set(-Math.PI / 2 + (1 - land) * .5, 0, (1 - land) * .35); P.sheet.position.set(lerp(.1, 0, land), lerp(1.0, .004, f * f) + (f >= 1 ? Math.max(0, Math.sin((t - 21.5) * 18) * .008 * Math.exp(-(t - 21.5) * 6)) : 0), lerp(-.1, 0, land));
-      fade = cl((t - 24.6) / .4);
+      fade = cl((t - 24.75) / .25);
     } else if (sh.set === 'bath') {
       const B = st; tint = [1.05, .99, .92]; exposure = .78; const a = B.adrian;
       // keys fall onto the counter
@@ -293,14 +311,14 @@
       const g1 = eio(seg(t, 28.2, 28.7)), g2 = eio(seg(t, 28.8, 29.4)), off = t > 28.75;
       a.pose({ R: [lerp(.06, -1.2, g1) + g2 * 1.1, lerp(.09, .3, g1), lerp(-.15, -2.2, g1) + g2 * 1.9], L: [.04, -.09, -.2] });
       if (off) { const hp = a.arm.R.hand.getWorldPosition(new T.Vector3()); a.head.worldToLocal(hp); a.glasses.position.copy(hp); a.glasses.position.z += .03; } else a.glasses.position.set(0, -.005, .235 * .93);
-      a.glasses.visible = t < 29.35; a.face(t > 29 ? (t > 36 ? 'surprised' : 'open') : 'neutral', 0, t > 29 && t < 35 ? blinkAt(t, 11) : 0); a.head.rotation.x = t > 33 && t < 35.5 ? .35 : 0;
+      a.glasses.visible = t < 29.35; a.face(t > 29 ? (t > 37.6 ? 'surprised' : 'open') : 'neutral', 0, t > 29 && t < 35 ? blinkAt(t, 11) : 0); a.take(t > 37.6 ? t - 37.6 : t - 29.05, .9); a.life(t, 1); a.head.rotation.x = t > 33 && t < 35.5 ? .35 : 0;
       // the tap: handle turns at 33.5, water runs, steam; the fog climbs the mirror from 35.4; letters 36.2-38.6
       B.handle.rotation.y = -eio(seg(t, 33.4, 33.8)) * 1.2; B.stream.visible = t > 33.75; B.stream.scale.x = B.stream.scale.z = 1 + Math.sin(t * 40) * .06;
       const steam = seg(t, 33.9, 36); B.puffs.forEach((p) => { const i = p.userData.i, k = ((t * .22 + i / 18) % 1); p.position.set(Math.sin(i * 2.3 + t * .4) * .12 * (1 + k), .95 + k * .9, -.3 + Math.cos(i * 1.7) * .1 - k * .15); p.material.opacity = .45 * Math.sin(k * Math.PI) * steam; p.scale.setScalar(.6 + k * 1.8); p.lookAt(cam.position); });
       const wk = eio(seg(t, 33.8, 35.0)); B.water.material.uniforms.t.value = t; B.water.material.uniforms.a.value = wk; B.water.position.y = .945 + .035 * wk; B.glow.material.uniforms.t.value = t; B.glow.material.uniforms.a.value = wk; B.beams.forEach((b) => (b.material.uniforms.t.value = t));
       B.fog.material.uniforms.t.value = t; B.fog.material.uniforms.lvl.value = eio(seg(t, 34.8, 37.0));
-      const lk = seg(t, 36.3, 38.7); if (B._lk !== lk) { drawLetters(B.mask, lk); B.maskT.needsUpdate = true; B._lk = lk; }
-      fade = t > 39.55 ? 1 : 0; B.povHide.forEach((o) => (o.visible = !sh.pov));
+      const lk = seg(t, 36.7, 38.9); if (B._lk !== lk) { drawLetters(B.mask, lk); B.maskT.needsUpdate = true; B._lk = lk; }
+      fade = t > 39.55 && !card ? 1 : 0; if (card) exposure = .42; B.povHide.forEach((o) => (o.visible = !sh.pov));
     }
     const su = comp.rp.ssaoMaterial.uniforms; su.cameraNear.value = cam.near; su.cameraFar.value = cam.far; su.cameraProjectionMatrix.value.copy(cam.projectionMatrix); su.cameraInverseProjectionMatrix.value.copy(cam.projectionMatrixInverse);
     PW.lensMat.envMap = sh.set === 'lineup' ? S.lineup.cubeTex : S.bath.scene.environment; PW.lensMat.needsUpdate = true; const LK = { lineup: ['#8fb6ff', 1.1, .3], cell: ['#ffb070', .8, .32], paper: ['#ffd9a8', .3, .25], bath: ['#ffe2c4', .5, .4] }[sh.set]; PW.look.rim.value.set(LK[0]); PW.look.rimK.value = LK[1]; PW.look.sss.value = LK[2];

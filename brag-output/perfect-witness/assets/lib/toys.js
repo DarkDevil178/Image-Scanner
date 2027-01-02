@@ -160,6 +160,10 @@
       arm[s < 0 ? 'L' : 'R'] = { sh, el, hand, palm, finger }; });
     const rig = { id, g, root, head, skull, hair, glasses, arm, fox, neck,
       face(expr = 'neutral', talk = 0, blink = 0) { const t = faceTex(id, expr, talk, blink); if (faceM.map !== t) { faceM.map = t; faceM.needsUpdate = true; } },
+      // life: breathing and a small head drift, phase-shifted per character (never in unison)
+      life(t, seed = 0, amt = 1) { const b = Math.sin(t * 2.1 + seed * 1.7); root.scale.set(c.h * (1 - .004 * b * amt), c.h * (1 + .009 * b * amt), c.h * (1 - .004 * b * amt)); head.rotation.z = Math.sin(t * .7 + seed) * .025 * amt; },
+      // a take: anticipation squash, overshoot, settle (k = seconds since the mood changed)
+      take(k, amt = 1) { const sy = k < 0 || k > 1.2 ? 1 : 1 - .07 * amt * Math.sin(Math.min(k, .08) / .08 * Math.PI) * (k < .08 ? 1 : 0) + .06 * amt * Math.sin((k - .08) * 15) * Math.exp(-(k - .08) * 6) * (k >= .08 ? 1 : 0), sx = 1 / Math.sqrt(sy); head.scale.set(sx, sy, sx); },
       pose(p = {}) {   // p: {L:[shx, shz, elx], R:[...], finger: bool, flat: bool}
         ['L', 'R'].forEach((k) => { const a = arm[k], v = p[k] || [0.06, k === 'L' ? -.09 : .09, -.15]; a.sh.rotation.set(v[0], 0, v[1]); a.el.rotation.set(v[2], 0, 0); a.palm.scale.set(.8, 1, p.flat ? .35 : .7); });
         arm.R.finger.visible = !!p.finger; } };
