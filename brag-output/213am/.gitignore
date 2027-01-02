@@ -1,0 +1,6 @@
+node_modules/
+work/
+out/
+vo/
+audio/
+package-lock.json

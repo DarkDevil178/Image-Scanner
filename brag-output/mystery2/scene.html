@@ -1,0 +1,129 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&family=Caveat:wght@700&display=block" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}.abs{position:absolute;left:0;top:0}
+#world{position:absolute;left:0;top:0;width:1242px;height:2208px;transform-origin:0 0}
+#bubble{position:absolute;z-index:20;max-width:900px;padding:32px 44px 38px;background:#fff;border:7px solid #111;border-radius:54px;font:600 64px/1.1 Fredoka;color:#111;box-shadow:10px 12px 0 rgba(17,17,17,.9);opacity:0}
+#bubble .who{position:absolute;left:34px;top:-34px;background:#111;color:#fff;font:600 30px/1 Fredoka;padding:10px 22px 12px;border-radius:999px;letter-spacing:.04em}
+#bubble .tail{position:absolute;bottom:-44px;width:0;height:0;border-left:28px solid transparent;border-right:28px solid transparent;border-top:44px solid #111}
+#bubble .tail i{position:absolute;left:-18px;top:-52px;border-left:18px solid transparent;border-right:18px solid transparent;border-top:30px solid #fff}
+#narr{position:absolute;z-index:20;left:70px;right:70px;top:1600px;text-align:center;opacity:0}
+#narr span{font:700 56px/1.18 Nunito;color:#fff;background:rgba(10,8,6,.8);padding:10px 26px;border-radius:18px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#badge{position:absolute;z-index:22;left:40px;top:70px;font:600 30px/1 Fredoka;color:#fff;background:rgba(17,17,17,.78);padding:14px 24px 16px;border-radius:999px;letter-spacing:.04em}
+</style></head><body>
+<div id="stage" class="full">
+ <div id="world"><img id="bg" class="abs" style="width:1242px;height:2208px"><div id="light" class="abs" style="width:1242px;height:2208px"></div><svg id="actors" class="abs" width="1242" height="2208" viewBox="0 0 1242 2208" style="overflow:visible"></svg></div>
+ <div id="flat" class="full"></div>
+ <div id="ots" class="full" style="pointer-events:none"></div>
+ <div id="cap2" class="abs" style="left:0;width:1080px;top:300px;text-align:center;font:700 96px/1.05 Fredoka;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.45);opacity:0"></div>
+ <div id="flash" class="full" style="background:#fff;opacity:0;z-index:15"></div>
+ <div id="grain" class="full" style="z-index:16;background:url(../journey/work/grain.png);mix-blend-mode:overlay;opacity:.14"></div>
+ <div id="vig" class="full" style="z-index:17;background:radial-gradient(ellipse 760px 1150px at 50% 46%,rgba(0,0,0,0) 62%,rgba(0,0,0,.35) 100%)"></div>
+ <div id="badge"></div>
+ <div id="bubble"><div class="who"></div><span class="tx"></span><div class="tail"><i></i></div></div>
+ <div id="narr"><span></span></div>
+</div>
+<script src="cast.js"></script>
+<script>
+const STORY = __SPEC__;
+const $ = (s) => document.querySelector(s);
+const Cl = (x) => Math.max(0, Math.min(1, x)), Pg = (t, a, b) => Cl((t - a) / (b - a)), lp = (a, b, k) => a + (b - a) * k;
+const eOut = (x) => 1 - Math.pow(1 - x, 3), eIO = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), ex = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const set = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+const hsh = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const NAME = { mom: 'MOM', dad: 'DAD', son: 'SON' };
+const HEADY = { dad: 640, mom: 630, son: 610 };
+// ---------------- state of a character at a time inside its shot ----------------
+function stateOf(c, sh, lt, t) {
+  const st = Object.assign({ arms: 'rest', expr: 'neutral', legs: 'stand', cap: 0, turn: 0, tilt: 0, paperDown: 0, prop: 'none' }, c);
+  const keys = (c.keys || []).concat((sh.keysby || {})[c.id] || []).sort((a, b) => a[0] - b[0]);
+  let armsFrom = st.arms, armsAt = -9, prev = { cap: st.cap, turn: st.turn, paperDown: st.paperDown, tilt: st.tilt }, num = {};
+  for (const [kt, o] of keys) { if (lt < kt) break;
+    if (o.arms && o.arms !== st.arms) { armsFrom = st.arms; armsAt = kt; }
+    for (const f of ['cap', 'turn', 'paperDown', 'tilt']) if (o[f] !== undefined) { num[f] = { from: st[f], to: o[f], at: kt }; }
+    Object.assign(st, o); }
+  if (lt - armsAt < .3) { st.armsTo = st.arms; st.arms = armsFrom; st.armsK = eOut(Pg(lt, armsAt, armsAt + .3)); }
+  for (const f in num) st[f] = lp(num[f].from, num[f].to, eOut(Pg(lt, num[f].at, num[f].at + (f === 'paperDown' ? .7 : .35))));
+  // the voice moves the mouth; the speaker bobs a little
+  const ln = sh.lines.find((l) => l.who === c.id && t >= l.t && t < l.t + l.d);
+  st.talk = ln ? (ln.env[Math.min(ln.env.length - 1, Math.floor((t - ln.t) * 30))] || 0) : 0;
+  const ph = (t * .29 + hsh(c.id.length * 7)) % 1; st.blink = ph < .035 ? Math.sin(ph / .035 * Math.PI) : 0;
+  st.bob = ln ? Math.abs(Math.sin((t - ln.t) * 7)) * 6 : Math.sin(t * 1.8 + c.x) * 2;
+  if (c.jump && lt > .4) st.bob = Math.abs(Math.sin((lt - .4) * 6)) * 60;
+  if (c.legs === 'walk') { const k = eIO(Pg(lt, 0, sh.dur * .8)); st._x = lp(c.x, c.walkTo, k); st.walk = t * 1.7; if (k >= 1) st.legs = 'stand'; }
+  st.tilt += st.talk * 3 * Math.sin(t * 5);
+  return st;
+}
+// ---------------- the flat (non-world) shots ----------------
+const SHOTS = 'shots/';
+function strip(pill, missing, label) {
+  let s = `<svg width="1080" height="1920" viewBox="0 0 1080 1920"><defs><radialGradient id="pl" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${pill}"/><stop offset="1" stop-color="${pill === '#EE6C8E' ? '#B83A5E' : '#C9C4B8'}"/></radialGradient></defs>
+    <g transform="translate(560,1180) rotate(-14) skewX(-8)"><rect x="-250" y="-430" width="500" height="860" rx="40" fill="#E9ECF0" stroke="#111" stroke-width="8"/><text x="0" y="-360" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="34" fill="#444">${label}</text>`;
+  for (let i = 0; i < 10; i++) { const cx = i % 2 ? 108 : -108, cy = -240 + Math.floor(i / 2) * 140, m = missing.includes(i);
+    s += m ? `<ellipse cx="${cx}" cy="${cy}" rx="88" ry="50" fill="#3C2E2A" stroke="#111" stroke-width="6"/><path d="M${cx - 88} ${cy} l26 -22 l18 16 l22 -26 l20 18 l26 -16 l24 20 l26 -10" stroke="#fff" stroke-width="7" fill="none"/><ellipse class="ringm" cx="${cx}" cy="${cy}" rx="104" ry="64" fill="none" stroke="#FF3B5C" stroke-width="8"/>`
+           : `<ellipse cx="${cx}" cy="${cy}" rx="88" ry="50" fill="rgba(255,255,255,.6)" stroke="#111" stroke-width="5"/><rect x="${cx - 64}" y="${cy - 28}" width="128" height="56" rx="28" fill="url(#pl)" stroke="#111" stroke-width="5"/>`; }
+  return s + '</g></svg>';
+}
+const logo = (s = 120) => `<svg width="${s}" height="${s}" viewBox="0 0 130 130"><g transform="rotate(-35 65 65)"><rect x="25" y="45" width="80" height="40" rx="20" fill="#C93A62" stroke="#111" stroke-width="5"/><rect x="65" y="45" width="40" height="40" rx="20" fill="#EE6C8E" stroke="#111" stroke-width="5"/></g><path d="M18 38 a52 52 0 0 1 22 -22 M110 92 a52 52 0 0 1 -22 22" stroke="#EE6C8E" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`;
+let lastShot = -1;
+window.render = function (t) {
+  const i = STORY.shots.findIndex((s) => t >= s.at && t < s.at + s.dur), idx = i < 0 ? STORY.shots.length - 1 : i, sh = STORY.shots[idx], lt = t - sh.at;
+  const world = sh.kind === 'world';
+  if (idx !== lastShot) { lastShot = idx; const F = $('#flat'); F.innerHTML = ''; $('#ots').innerHTML = '';
+    $('#world').style.display = world ? 'block' : 'none';
+    if (world) $('#bg').setAttribute('src', `bg/${sh.bg}.jpg`);
+    if (sh.kind === 'strip') F.innerHTML = `<img src="bg/table_v.jpg" id="tb" class="abs" style="width:1242px;height:2208px;left:-81px;top:-144px;filter:blur(1.5px) brightness(.9)">` + `<div id="sp" class="full">${strip(sh.pill, sh.missing, sh.pill === '#EE6C8E' ? "MOM · TELMISARTAN 40 mg · BP" : "DAD · 500 mg")}</div>` + `<div class="abs" style="left:60px;right:60px;top:250px;text-align:center;font:700 116px/1 Fredoka;color:#fff;text-shadow:0 8px 30px rgba(0,0,0,.6)">${sh.text}</div>`;
+    if (sh.kind === 'card') F.innerHTML = `<div class="full" style="background:radial-gradient(ellipse at 50% 40%,#2A2622,#0B0A09)"></div><div class="abs" style="left:60px;right:60px;top:620px;text-align:center"><div style="font:700 92px/1 Caveat;color:#F2C14E">${sh.kicker}</div><div style="font:700 ${sh.title.length > 14 ? 150 : 230}px/1 Fredoka;color:#fff;margin-top:30px">${sh.title}</div><div style="font:700 50px/1.2 Nunito;color:#cfcfcf;margin-top:44px">${sh.sub}</div>${sh.end ? `<div style="font:600 36px Fredoka;color:#9a9a9a;margin-top:60px">@wierd_stuff_i_make</div>` : ''}</div>`;
+    if (sh.kind === 'app') F.innerHTML = `<img src="bg/sofa_v.jpg" class="abs" style="width:1242px;height:2208px;left:-81px;top:-144px;filter:blur(9px) brightness(.55)"><div id="ph" class="abs" style="left:230px;top:360px;width:620px;height:1340px;border-radius:80px;background:#050506;padding:20px;box-shadow:0 0 0 4px #111,0 80px 120px -40px rgba(0,0,0,.9)"><div style="position:relative;width:580px;height:1256px;border-radius:62px;overflow:hidden"><img src="${SHOTS}${sh.img}.png" style="width:580px;height:1256px"></div></div>
+      <div id="lbA" class="abs" style="left:250px;top:270px;font:700 76px/1 Caveat;color:#fff;opacity:0;text-shadow:0 4px 16px rgba(0,0,0,.6)">mom ↘</div><div id="lbB" class="abs" style="left:700px;top:270px;font:700 76px/1 Caveat;color:#fff;opacity:0;text-shadow:0 4px 16px rgba(0,0,0,.6)">↙ dad</div>`;
+    if (sh.kind === 'ring') F.innerHTML = `<div id="rg" class="full"><img src="${SHOTS}${sh.img}.png" style="position:absolute;left:0;top:-200px;width:1080px;height:2340px"></div><div id="rings" class="abs"><div class="r"></div><div class="r"></div><div class="r"></div></div><div id="tp" class="abs" style="width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.3);opacity:0"></div>`;
+    if (sh.kind === 'end') F.innerHTML = `<img src="bg/room_v62.jpg" class="abs" style="width:1242px;height:2208px;left:-81px;top:-144px;filter:blur(10px) brightness(1.02)"><div class="full" style="background:rgba(255,250,244,.62)"></div><div class="abs" style="left:0;width:1080px;top:260px;display:flex;flex-direction:column;align-items:center;gap:22px">${logo(170)}<div style="font:700 150px/1 Fredoka;color:#111">medi-track</div>
+      <div style="font:700 46px/1.35 Nunito;color:#333;text-align:center">rings like a phone call<br>a profile for everyone at home<br>free · offline · no account</div><div style="font:600 52px Fredoka;background:#C93A62;color:#fff;padding:18px 44px 22px;border-radius:999px;margin-top:10px;border:5px solid #111">apk: link in bio</div>
+      <div style="font:700 72px/1 Caveat;color:#111;margin-top:14px">follow for the next case</div></div><svg id="endc" class="abs" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>`;
+  }
+  // ---- world shots: camera, depth of field, light, the cast ----
+  if (world) {
+    const c1 = sh.cam, c2 = sh.cam2 || sh.cam; let k = eIO(Pg(lt, 0, sh.dur)); if (sh.beat === 'deadpan') k = 0;
+    let z = Math.exp(lp(Math.log(c1.z), Math.log(c2.z), k)), cx = lp(c1.x, c2.x, k), cy = lp(c1.y, c2.y, k);
+    if (sh.snap) z *= 1 + .14 * (1 - ex(Pg(lt, 0, .2)));
+    const shake = sh.ring ? (hsh(Math.floor(t * 30)) - .5) * 14 : 0, hh = sh.handheld ? 1 : 0, tx = 540 - cx * z + shake + hh * (Math.sin(t * 1.7) * 9 + Math.sin(t * 3.3) * 4), ty = 960 - cy * z + hh * (Math.cos(t * 1.3) * 7 + Math.sin(t * 2.9) * 3);
+    set($('#world'), { transform: `translate(${tx}px,${ty}px) scale(${z})` + (hh ? ` rotate(${Math.sin(t * 1.1) * .35}deg)` : '') });
+    const blur = Math.max(1.2, (z - 1) * 3.6);
+    $('#bg').style.filter = `blur(${(blur / z).toFixed(2)}px)` + (sh.night ? ' brightness(.32) saturate(.6)' : sh.morning ? ' brightness(1.04) saturate(1.05)' : '');
+    $('#light').style.background = sh.night ? `radial-gradient(ellipse 520px 900px at ${(sh.chars[0] || {}).x || 621}px 1500px, rgba(255,226,170,.42), rgba(255,226,170,0) 70%)` : sh.morning ? 'linear-gradient(120deg, rgba(255,244,214,.22), rgba(255,244,214,0) 60%)' : 'none';
+    let g = '';
+    for (const c of sh.chars) { const st = stateOf(c, sh, lt, t); const x = st._x ?? c.x;
+      const sit = st.legs === 'sit'; const shY = c.y + (sit ? 0 : 6);
+      g += `<ellipse cx="${x}" cy="${shY}" rx="${120 * c.s}" ry="${22 * c.s}" fill="rgba(0,0,0,${sh.night ? .45 : .28})" filter="url(#soft)"/>`;
+      g += `<g transform="translate(${x},${c.y}) scale(${c.s})" style="filter:${sh.night ? 'brightness(.82) sepia(.15)' : 'drop-shadow(0 10px 14px rgba(0,0,0,.18))'}">${char(c.id, st)}</g>`;
+      if (sh.zzz && c.id === 'dad') { const zz = (lt * .8) % 1; g += `<text x="${x + 120 * c.s}" y="${c.y - (HEADY.dad + 120 + zz * 120) * c.s}" font-family="Fredoka" font-weight="700" font-size="${80 * c.s}" fill="#fff" stroke="#111" stroke-width="6" paint-order="stroke" opacity="${1 - zz}">z z z</text>`; } }
+    $('#actors').innerHTML = `<defs>${INK_DEFS}<filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="10"/></filter></defs>` + g;
+    // over the shoulder: the son's head and cap, big and soft, in the foreground
+    if (sh.ots) $('#ots').innerHTML = `<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="filter:blur(7px) brightness(${sh.night ? .5 : 1})"><defs>${INK_DEFS}</defs><g transform="translate(150,2420) scale(2.7)">${char('son', { cap: 1, expr: 'detective', turn: .7, arms: 'magnify', prop: 'magnifier' })}</g></svg>`;
+    $('#flash').style.opacity = sh.snap ? Math.max(0, .5 - lt / .2) : 0;
+    const cp = $('#cap2'); cp.textContent = sh.caption || ''; cp.style.opacity = sh.caption ? eOut(Pg(lt, .2, .6)) : 0;
+  } else { $('#flash').style.opacity = 0; $('#cap2').style.opacity = 0; }
+  // ---- flat shots' motion ----
+  if (sh.kind === 'strip') { set($('#sp'), { transform: `scale(${1 + .07 * eIO(Pg(lt, 0, sh.dur))})`, transformOrigin: '560px 1180px' }); set($('#tb'), { transform: `scale(${1.02 + .05 * eIO(Pg(lt, 0, sh.dur))})` }); document.querySelectorAll('.ringm').forEach((r) => { r.style.opacity = .35 + .65 * Math.abs(Math.sin(t * 4)); }); }
+  if (sh.kind === 'app') { $('#lbA').style.opacity = sh.labels ? Pg(lt, .9, 1.1) : 0; $('#lbB').style.opacity = sh.labels ? Pg(lt, 1.7, 1.9) : 0; set($('#ph'), { transform: `translateY(${(1 - ex(Pg(lt, 0, .5))) * 200}px)` }); }
+  if (sh.kind === 'ring') { [...document.querySelectorAll('#rings .r')].forEach((e, k) => { const ph = (lt * 1.3 + k / 3) % 1, rad = 160 + ph * 280; set(e, { position: 'absolute', borderRadius: '50%', border: '7px solid rgba(255,255,255,.6)', left: 540 - rad + 'px', top: 470 - rad + 'px', width: rad * 2 + 'px', height: rad * 2 + 'px', opacity: sh.ringing || (sh.tap && lt < 1.2) ? (1 - ph) * .8 : 0 }); });
+    if (sh.ringing) set($('#rg'), { transform: `translate(${(hsh(Math.floor(t * 30)) - .5) * 12}px,${(hsh(Math.floor(t * 30) + 3) - .5) * 12}px)` });
+    if (sh.tap) { const p = Pg(lt, 1.0, 1.4); set($('#tp'), { left: '540px', top: '1824px', opacity: p > 0 && p < 1 ? 1 - p * .6 : 0, transform: `scale(${.7 + p * .6})` }); } }
+  if (sh.kind === 'end') $('#endc').innerHTML = `<defs>${INK_DEFS}</defs><g transform="translate(540,1830) scale(.62)">${char('son', { cap: 1, arms: 'cheer', expr: 'happy', bob: Math.abs(Math.sin(t * 3)) * 30, blink: 0 })}</g>`;
+  // ---- dialogue ----
+  const cur = sh.lines.find((l) => t >= l.t && t < l.t + l.d + .15), b = $('#bubble'), n = $('#narr');
+  if (cur && cur.who !== 'N') { if (b.dataset.k !== cur.text) { b.dataset.k = cur.text; b.querySelector('.tx').textContent = cur.text; b.querySelector('.who').textContent = NAME[cur.who]; }
+    let sx = 540, onScreen = false;
+    if (world) { const c = sh.chars.find((c) => c.id === cur.who); if (c) { const m = new DOMMatrix(getComputedStyle($('#world')).transform); sx = (c.x) * m.a + m.e; onScreen = sx > 60 && sx < 1020; } }
+    const bw = Math.min(900, b.offsetWidth), bx = Math.max(60, Math.min(1020 - bw, sx - bw / 2)), a = eOut(Pg(t, cur.t, cur.t + .16));
+    set(b, { left: bx + 'px', top: (world ? 220 : 1450) + 'px', opacity: 1, transform: `scale(${.8 + .2 * a})`, transformOrigin: `${sx - bx}px 100%` });
+    set(b.querySelector('.tail'), { left: Math.max(40, Math.min(bw - 100, sx - bx - 28)) + 'px', display: onScreen ? 'block' : 'none' }); }
+  else b.style.opacity = 0;
+  if (cur && cur.who === 'N') { const s = n.querySelector('span'); if (s.dataset.k !== cur.text) { s.dataset.k = cur.text; s.textContent = cur.text; } n.style.opacity = eOut(Pg(t, cur.t, cur.t + .2)); } else n.style.opacity = 0;
+  $('#badge').textContent = `THE 9 AM MYSTERY · PART ${STORY.part}`; $('#badge').style.opacity = sh.kind === 'card' || sh.kind === 'end' ? 0 : 1;
+  $('#grain').style.backgroundPosition = `${(hsh(Math.floor(t * 24)) * 512) | 0}px ${(hsh(Math.floor(t * 24) + .5) * 512) | 0}px`;
+};
+window.ready = (async () => { await document.fonts.load("600 60px Fredoka"); await document.fonts.load("700 60px Nunito"); await document.fonts.load("700 60px Caveat"); await document.fonts.ready; return true; })();
+</script></body></html>

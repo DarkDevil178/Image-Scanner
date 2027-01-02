@@ -1,0 +1,5 @@
+<!doctype html><html><body style="margin:0;background:#000"><canvas id="c" width="1080" height="1920" style="width:1080px;height:1920px"></canvas>
+<script src="/assets/lib/three.min.js"></script><script src="/assets/lib/Pass.js"></script><script src="/assets/lib/CopyShader.js"></script><script src="/assets/lib/LuminosityHighPassShader.js"></script>
+<script src="/assets/lib/EffectComposer.js"></script><script src="/assets/lib/RenderPass.js"></script><script src="/assets/lib/ShaderPass.js"></script><script src="/assets/lib/UnrealBloomPass.js"></script><script src="/assets/lib/Reflector.js"></script><script src="/assets/lib/SimplexNoise.js"></script><script src="/assets/lib/SSAOShader.js"></script><script src="/assets/lib/SSAOPass.js"></script><script src="/assets/lib/RoomEnvironment.js"></script>
+<script src="/assets/lib/toys.js"></script><script src="/assets/lib/film.js"></script>
+<script>fetch('/assets/vo/lines.json').then(r=>r.json()).then(j=>{PWF.LINES=j; PWF.build(document.getElementById('c')); window.done=true;});</script></body></html>

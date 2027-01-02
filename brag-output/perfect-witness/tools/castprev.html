@@ -1,0 +1,12 @@
+<!doctype html><html><body style="margin:0;background:#ddd"><canvas id="c" width="1800" height="900"></canvas>
+<script src="/assets/lib/three.min.js"></script><script src="/assets/lib/toys.js"></script>
+<script>
+const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setSize(1800, 900, false);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputEncoding = THREE.sRGBEncoding; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const s = new THREE.Scene(); s.background = new THREE.Color('#e6e1d4');
+const cam = new THREE.PerspectiveCamera(30, 2, .1, 50); cam.position.set(0, 1.05, 7.2); cam.lookAt(0, .95, 0);
+s.add(new THREE.HemisphereLight('#ffffff', '#a89c88', .8)); const k = new THREE.DirectionalLight('#fff4e6', 1.6); k.position.set(2, 4, 4); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.radius = 6; k.shadow.camera.left = -5; k.shadow.camera.right = 5; k.shadow.camera.top = 3; k.shadow.camera.bottom = -1; s.add(k);
+const f = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: '#e6e1d4' })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; s.add(f);
+['adrian', 'caleb', 'rourke', 'nina', 'elena', 'ex1', 'ex2'].forEach((id, i) => { const ch = PW.char(id); ch.g.position.x = (i - 3) * .95; s.add(ch.g); if (id === 'rourke') ch.face('accuse'); if (id === 'caleb') ch.face('shout', .6); if (id === 'adrian') ch.pose({ R: [-.5, .1, -1.7], finger: true }); });
+r.render(s, cam); window.done = true;
+</script></body></html>

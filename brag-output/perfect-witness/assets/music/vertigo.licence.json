@@ -1,0 +1,36 @@
+{
+ "record": 1,
+ "kind": "music",
+ "file": "vertigo.mp3",
+ "sha256": "a153734dd85efa664aa9b839a10e94459059a1c2cd14353e9e60fd0150ffe481",
+ "bytes": 6099867,
+ "title": "Vertigo",
+ "artist": "Eugenio Mininni",
+ "source": "Mixkit",
+ "page": "https://mixkit.co/free-stock-music/mood/tension/",
+ "file_url": "https://assets.mixkit.co/music/597/597.mp3",
+ "licence": "Mixkit Stock Music Free License",
+ "licence_id": "mixkit-music",
+ "licence_url": "https://mixkit.co/license/#musicFree",
+ "credit_required": false,
+ "credit": "Music: \"Vertigo\" by Eugenio Mininni (Mixkit)",
+ "content_id": "unknown",
+ "ai_generated": false,
+ "vocals": false,
+ "checked": "2027-01-02",
+ "certificate": null,
+ "licence_seen": {
+  "quote": "Items under the Mixkit Stock Music Free License can be used in your commercial and non-commercial projects for free.",
+  "url": "https://mixkit.co/license/modal/musicFree/",
+  "date": "2027-01-02"
+ },
+ "limits": "web, social, ads and VOD; no TV or radio broadcast, CD/DVD or video games; never remix it into a music-only track, redistribute the file or register it with a rights service",
+ "modifications": "edited at bar lines for the film; levels adjusted",
+ "found": {
+  "by": "music.mjs",
+  "query": "dark suspense thriller tension noir",
+  "listed_notice": "Mixkit Stock Music Free License",
+  "ai_marked": false,
+  "vocal_tags": false
+ }
+}
