@@ -149,8 +149,25 @@
     const sc = cv(128, 128), sx = sc.getContext('2d'), sg = sx.createRadialGradient(64, 64, 0, 64, 64, 64); sg.addColorStop(0, 'rgba(255,255,255,.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); sx.fillStyle = sg; sx.fillRect(0, 0, 128, 128);
     const puffM = new T.MeshBasicMaterial({ map: tex(sc), transparent: true, depthWrite: false, opacity: 0 }), puffs = [];
     for (let i = 0; i < 18; i++) { const p = new T.Mesh(new T.PlaneGeometry(.25, .25), puffM.clone()); p.userData.i = i; s.add(p); puffs.push(p); }
+
+    // 08 water caustics: the basin fills after the tap opens; its surface and the light it throws on the wall carry moving caustics
+    const causticGLSL = `float caus(vec2 uv, float t){ vec2 p = mod(uv * 6.2831853, 6.2831853) - 250.0; vec2 i = p; float c = 1.0; float inten = .005;
+      for (int n = 0; n < 5; n++) { float tt = t * (1.0 - (3.5 / float(n + 1))); i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+        c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten))); }
+      c /= 5.0; c = 1.17 - pow(max(c, 0.0), 1.4); c = pow(abs(c), 8.0); return (c > 1e3 || c != c) ? 1.0 : clamp(c, 0.0, 1.0); }`;
+    const vsUV = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }';
+    const water = new T.Mesh(new T.CircleGeometry(.17, 48), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, a: { value: 0 } }, vertexShader: vsUV,
+      fragmentShader: `uniform float t; uniform float a; varying vec2 vUv; ${causticGLSL} void main(){ float c = caus(vUv * 1.6, t * .9); float r = length(vUv - .5) * 2.0;
+        vec3 col = mix(vec3(.08,.30,.38), vec3(1.0,.98,.9), c); gl_FragColor = vec4(col * (1.0 + c * 1.6), a * (.78 + .22 * c) * (1.0 - smoothstep(.82, 1.0, r))); }` }));
+    water.rotation.x = -Math.PI / 2; water.scale.set(1.15, .85, 1); water.position.set(0, .95, -.27); s.add(water);
+    const glow = new T.Mesh(new T.PlaneGeometry(.7, .4), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, a: { value: 0 } }, vertexShader: vsUV,
+      fragmentShader: `uniform float t; uniform float a; varying vec2 vUv; ${causticGLSL} void main(){ float c = caus(vUv * vec2(2.2, 1.3) + vec2(0., t * .02), t * .9); float m = 1.0 - smoothstep(.0, .5, length((vUv - vec2(.5, .3)) * vec2(1.0, 1.6)));
+        gl_FragColor = vec4(vec3(1.0, .93, .8) * c * m * a * 1.1, 1.0); }` }));
+    glow.position.set(0, 1.07, -.565); s.add(glow);
+    // 10 volumetric light under the mirror lamp
+    const bb = beam('#ffd9a8', .12, .55, .9, .05); bb.position.set(0, 1.66, -.42); s.add(bb);
     const adrian = PW.char('adrian'); adrian.g.position.set(0, 0, .45); adrian.g.rotation.y = Math.PI; s.add(adrian.g);
-    const lightBar = s.children[s.children.length - 1]; return { scene: s, adrian, keys, fog, mask, maskT, handle, lever, stream, puffs, povHide: [backWall, mframe, mirror, fog] };
+    const lightBar = s.children[s.children.length - 1]; return { scene: s, adrian, keys, fog, mask, maskT, handle, lever, stream, puffs, povHide: [backWall, mframe, mirror, fog, glow], water, glow, beams: [bb] };
   }
   // ---------------- the renderer and post chain (bloom on HDR, then ACES + grade + grain) ----------------
   let R, comp, bloom, grade, cam, S = {}, built = false;
@@ -159,7 +176,11 @@
     R = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(W, H, false);
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NoToneMapping; R.outputEncoding = T.LinearEncoding;
     cam = new T.PerspectiveCamera(40, W / H, .05, 40);
-    comp = new T.EffectComposer(R); comp.setSize(W, H); const rp = new T.RenderPass(new T.Scene(), cam); comp.addPass(rp); comp.rp = rp;
+    comp = new T.EffectComposer(R); comp.setSize(W, H);
+    const ssao = new T.SSAOPass(new T.Scene(), cam, W, H); ssao.kernelSize = 16; ssao.generateSampleKernel(); ssao.kernelRadius = .25; ssao.minDistance = .0005; ssao.maxDistance = .09;
+    ssao.beautyRenderTarget.dispose(); ssao.beautyRenderTarget = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType });
+    ssao.overrideVisibility = function () { const cache = this._visibilityCache; this.scene.traverse((o) => { cache.set(o, o.visible); if (o.isPoints || o.isLine || o.isReflector || (o.material && (o.material.transparent || o.material.blending === T.AdditiveBlending))) o.visible = false; }); };
+    comp.addPass(ssao); comp.rp = ssao;
     bloom = new T.UnrealBloomPass(new T.Vector2(W / 2, H / 2), .55, .5, 1.1); comp.addPass(bloom);
     grade = new T.ShaderPass({ uniforms: { tDiffuse: { value: null }, exposure: { value: 1 }, tint: { value: new T.Vector3(1, 1, 1) }, seed: { value: 0 }, vig: { value: .5 }, fade: { value: 0 }, flash: { value: 0 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
@@ -210,11 +231,11 @@
     // 30.2-33 his own eyes in the mirror
     { a: 30.2, b: 33.0, set: 'bath', pov: 1, cam: (t) => ({ p: L3([0, 1.47, -.62], [0, 1.47, -.5], eo((t - 30.2) / 2.8)), l: [0, 1.47, .45], fov: 32 }) },
     // 33-35.5 the hot tap, steam
-    { a: 33.0, b: 35.5, set: 'bath', cam: (t) => ({ p: L3([.62, 1.34, .55], [.56, 1.3, .45], eo((t - 33) / 2.5)), l: [.03, .99, -.42], fov: 26 }) },
+    { a: 33.0, b: 35.5, set: 'bath', cam: (t) => ({ p: L3([.38, 1.62, .28], [.34, 1.58, .2], eo((t - 33) / 2.5)), l: [0, .96, -.33], fov: 32 }) },
     // 35.5-40 the mirror fogs; SO CAN I
     { a: 35.5, b: 40.0, set: 'bath', cam: (t) => ({ p: L3([.26, 2.16, 1.5], [.24, 2.14, 1.36], eo((t - 35.5) / 4.5)), l: [0, 1.58, -.55], fov: 38 }) },
   ];
-  PWF.SHOTS = SHOTS; PWF.S = S; PWF.cam = () => cam;
+  PWF.SHOTS = SHOTS; PWF.S = S; PWF.comp = () => comp; PWF.cam = () => cam;
   // the letters: finger strokes revealed in order
   // the letters: single finger strokes, drawn along their length in order, each leaving a drip
   const ell = (cx, cy, rx, ry, a0, a1, n = 28) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
@@ -276,11 +297,14 @@
       // the tap: handle turns at 33.5, water runs, steam; the fog climbs the mirror from 35.4; letters 36.2-38.6
       B.handle.rotation.y = -eio(seg(t, 33.4, 33.8)) * 1.2; B.stream.visible = t > 33.75; B.stream.scale.x = B.stream.scale.z = 1 + Math.sin(t * 40) * .06;
       const steam = seg(t, 33.9, 36); B.puffs.forEach((p) => { const i = p.userData.i, k = ((t * .22 + i / 18) % 1); p.position.set(Math.sin(i * 2.3 + t * .4) * .12 * (1 + k), .95 + k * .9, -.3 + Math.cos(i * 1.7) * .1 - k * .15); p.material.opacity = .45 * Math.sin(k * Math.PI) * steam; p.scale.setScalar(.6 + k * 1.8); p.lookAt(cam.position); });
+      const wk = eio(seg(t, 33.8, 35.0)); B.water.material.uniforms.t.value = t; B.water.material.uniforms.a.value = wk; B.water.position.y = .945 + .035 * wk; B.glow.material.uniforms.t.value = t; B.glow.material.uniforms.a.value = wk; B.beams.forEach((b) => (b.material.uniforms.t.value = t));
       B.fog.material.uniforms.t.value = t; B.fog.material.uniforms.lvl.value = eio(seg(t, 34.8, 37.0));
       const lk = seg(t, 36.3, 38.7); if (B._lk !== lk) { drawLetters(B.mask, lk); B.maskT.needsUpdate = true; B._lk = lk; }
       fade = t > 39.55 ? 1 : 0; B.povHide.forEach((o) => (o.visible = !sh.pov));
     }
-    PW.lensMat.envMap = sh.set === 'lineup' ? S.lineup.cubeTex : S.bath.scene.environment; PW.lensMat.needsUpdate = true; comp.rp.scene = st.scene; grade.uniforms.exposure.value = exposure; grade.uniforms.tint.value.set(...tint); grade.uniforms.flash.value = flash; grade.uniforms.fade.value = fade; grade.uniforms.seed.value = (t * 30) % 91;
+    const su = comp.rp.ssaoMaterial.uniforms; su.cameraNear.value = cam.near; su.cameraFar.value = cam.far; su.cameraProjectionMatrix.value.copy(cam.projectionMatrix); su.cameraInverseProjectionMatrix.value.copy(cam.projectionMatrixInverse);
+    PW.lensMat.envMap = sh.set === 'lineup' ? S.lineup.cubeTex : S.bath.scene.environment; PW.lensMat.needsUpdate = true; const LK = { lineup: ['#8fb6ff', 1.1, .3], cell: ['#ffb070', .8, .32], paper: ['#ffd9a8', .3, .25], bath: ['#ffe2c4', .5, .4] }[sh.set]; PW.look.rim.value.set(LK[0]); PW.look.rimK.value = LK[1]; PW.look.sss.value = LK[2];
+    comp.rp.scene = st.scene; grade.uniforms.exposure.value = exposure; grade.uniforms.tint.value.set(...tint); grade.uniforms.flash.value = flash; grade.uniforms.fade.value = fade; grade.uniforms.seed.value = (t * 30) % 91;
     comp.render();
   };
 })();

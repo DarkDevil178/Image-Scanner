@@ -24,8 +24,11 @@
       else if (kind === 'skin') h = PW.fbm(u * 50, v * 50, 2, 3) * .12;
       hf[j * S + i] = h; }
     return (NM[kind] = normalFrom(hf, S, kind === 'hair' ? 3 : 2)); };
-  const cloth = (color, kind = 'knit', rep = 4, o = {}) => { const n = PW.normal(kind).clone(); n.needsUpdate = true; n.repeat.set(rep, rep);
-    return new T.MeshStandardMaterial({ color, roughness: kind === 'leather' ? .5 : .9, normalMap: n, normalScale: new T.Vector2(.6, .6), ...o }); };
+  const RM = {}; PW.rough = function (kind) { if (RM[kind]) return RM[kind]; const S = 128, c = cv(S, S), x = c.getContext('2d'), im = x.createImageData(S, S);
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const v = PW.fbm(i / S * 16, j / S * 16, 21, 4), k = (j * S + i) * 4, r = kind === 'leather' ? .3 + .5 * v : .75 + .25 * v; im.data[k] = im.data[k + 1] = im.data[k + 2] = r * 255; im.data[k + 3] = 255; }
+    x.putImageData(im, 0, 0); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return (RM[kind] = t); };
+  const cloth = (color, kind = 'knit', rep = 4, o = {}) => { const n = PW.normal(kind).clone(); n.needsUpdate = true; n.repeat.set(rep, rep); const rm = PW.rough(kind).clone(); rm.needsUpdate = true; rm.repeat.set(rep / 2, rep / 2); o = { roughnessMap: rm, ...o };
+    return new T.MeshStandardMaterial({ color, roughness: kind === 'leather' ? 1.0 : 1.0, normalMap: n, normalScale: new T.Vector2(.6, .6), ...o }); };
   PW.cloth = cloth;
   // ---------- the cast ----------
   const CAST = {
@@ -38,6 +41,18 @@
     ex2: { skin: '#B07A54', hair: '#1A1A1A', style: 'buzz', coat: '#7A7F88', coatKind: 'knit', inner: '#7A7F88', trousers: '#2E3340', shoes: '#333', h: .99 },
   };
   PW.CAST = CAST;
+  // 09 Fresnel rim light and 06 subsurface scattering (skin): patched into the standard shader.
+  PW.look = { rim: { value: new T.Color('#8fb6ff') }, rimK: { value: .5 }, sss: { value: .3 }, sssCol: { value: new T.Color('#ff5a3c') } };
+  PW.enhance = function (mat, skin) {
+    if (!mat || !mat.isMeshStandardMaterial || mat.userData.pw) return; mat.userData.pw = 1;
+    mat.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { pwRim: PW.look.rim, pwRimK: PW.look.rimK, pwSSS: PW.look.sss, pwSSSCol: PW.look.sssCol });
+      sh.fragmentShader = 'uniform vec3 pwRim; uniform float pwRimK; uniform float pwSSS; uniform vec3 pwSSSCol;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float pwNV = clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0);
+        totalEmissiveRadiance += pwRim * pwRimK * pow(1.0 - pwNV, 3.0) * (0.35 + 0.65 * diffuseColor.rgb);
+        ${skin ? '// light bleeding through thin edges (ears, cheeks, the silhouette): a wrapped red scatter term\n        totalEmissiveRadiance += pwSSSCol * pwSSS * pow(1.0 - pwNV, 1.6) * diffuseColor.rgb;' : ''}`); };
+    mat.customProgramCacheKey = () => 'pw' + (skin ? 's' : 'c');
+  };
+
   // ---------- faces ----------
   const faceCache = {};
   function faceTex(id, expr, talk, blink) {
@@ -148,6 +163,7 @@
       pose(p = {}) {   // p: {L:[shx, shz, elx], R:[...], finger: bool, flat: bool}
         ['L', 'R'].forEach((k) => { const a = arm[k], v = p[k] || [0.06, k === 'L' ? -.09 : .09, -.15]; a.sh.rotation.set(v[0], 0, v[1]); a.el.rotation.set(v[2], 0, 0); a.palm.scale.set(.8, 1, p.flat ? .35 : .7); });
         arm.R.finger.visible = !!p.finger; } };
+    g.traverse((o) => { if (o.isMesh) { const m = o.material; PW.enhance(m, m === skinM || m === faceM); } });
     rig.pose({});
     return rig;
   };
